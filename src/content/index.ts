@@ -1,0 +1,33 @@
+import { python } from "./python";
+import { typescript } from "./typescript";
+import { golang } from "./golang";
+import { nodejs } from "./nodejs";
+import { springboot } from "./springboot";
+import { prisma } from "./prisma";
+import { redis } from "./redis";
+import { nextjs } from "./nextjs";
+import { angular } from "./angular";
+import { docker } from "./docker";
+import { kubernetes } from "./kubernetes";
+import { patterns } from "./patterns";
+import { dsa } from "./dsa";
+import { swarch } from "./swarch";
+import { compsec } from "./compsec";
+import { cppds } from "./cppds";
+import type { Group, Stack } from "./types";
+
+export { problems } from "./problems";
+export * from "./types";
+
+export const stacks: Stack[] = [
+  python, typescript, golang,
+  nodejs, springboot, prisma, redis,
+  nextjs, angular,
+  docker, kubernetes,
+  patterns, dsa,
+  swarch, compsec, cppds,
+];
+
+export const groups: Group[] = ["course", "language", "backend", "frontend", "devops", "fundamentals"];
+
+export const getStack = (id: string) => stacks.find((s) => s.id === id);
