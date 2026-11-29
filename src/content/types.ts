@@ -12,7 +12,9 @@ export type Block =
   | { list: L[] }
   | { code: string; lang?: CodeLang; label?: string }
   | { tip: L }
-  | { warn: L };
+  | { warn: L }
+  /** "Key points" box, usually the last block of a lesson */
+  | { summary: L[] };
 
 export type Lesson = { title: L; blocks: Block[] };
 

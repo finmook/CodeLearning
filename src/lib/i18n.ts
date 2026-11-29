@@ -55,6 +55,8 @@ export const UI = {
   toChallenge: t("Take the challenge", "ไปทำแบบทดสอบ"),
   note: t("Note", "หมายเหตุ"),
   careful: t("Careful", "ระวัง"),
+  keyPoints: t("Key points", "สรุปสั้นๆ"),
+  onThisPage: t("On this page", "ในหน้านี้"),
   copy: t("Copy", "คัดลอก"),
   copied: t("Copied", "คัดลอกแล้ว"),
 

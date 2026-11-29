@@ -55,32 +55,50 @@ export function StackHeader({ id }: { id: string }) {
   );
 }
 
-function BlockView({ b, stack }: { b: Block; stack: Stack }) {
+const slug = (i: number) => `s-${i}`;
+
+function BlockView({ b, stack, i }: { b: Block; stack: Stack; i: number }) {
   const { t } = usePrefs();
-  if ("h" in b) return <h3 className="mb-3 mt-10 text-[20px] font-semibold tracking-tight"><Rich text={b.h} /></h3>;
-  if ("p" in b) return <p className="mb-4 text-ink-2"><Rich text={b.p} /></p>;
+  if ("h" in b)
+    return (
+      <h3 id={slug(i)} className="mb-3 mt-12 scroll-mt-24 border-b border-rule pb-2 text-[21px] font-semibold tracking-tight">
+        <Rich text={b.h} />
+      </h3>
+    );
+  if ("p" in b) return <p className="mb-5 text-[16.5px] leading-[1.8] text-ink-2"><Rich text={b.p} /></p>;
   if ("list" in b)
     return (
-      <ul className="mb-5 space-y-2.5 text-ink-2">
-        {b.list.map((li, i) => (
-          <li key={i} className="flex gap-3">
-            <span className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-accent" />
+      <ul className="mb-6 space-y-3 text-[16.5px] leading-[1.75] text-ink-2">
+        {b.list.map((li, k) => (
+          <li key={k} className="flex gap-3">
+            <span className="mt-[0.75em] size-1.5 shrink-0 rounded-full bg-accent" />
             <span><Rich text={li} /></span>
           </li>
         ))}
       </ul>
     );
   if ("code" in b) return <Code code={b.code} lang={b.lang ?? stack.lang} label={b.label} />;
+  if ("summary" in b)
+    return (
+      <section className="mt-12 rounded-xl border border-rule bg-rule-2/40 px-6 py-5">
+        <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-muted">{t("keyPoints")}</h3>
+        <ol className="space-y-2.5 text-[15.5px] leading-[1.7] text-ink-2">
+          {b.summary.map((li, k) => (
+            <li key={k} className="flex gap-3">
+              <span className="mt-[0.15em] grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-semibold text-accent-ink">{k + 1}</span>
+              <span><Rich text={li} /></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
   const warn = "warn" in b;
   return (
-    <aside className={`my-6 rounded-xl border px-5 py-4 ${warn ? "border-bad/25 bg-bad-bg" : "border-accent/20 bg-accent-soft"}`}>
-      <span className={`mb-1.5 flex items-center gap-2 text-[13px] font-semibold ${warn ? "text-bad" : "text-accent"}`}>
-        <span aria-hidden className={`grid size-[18px] place-items-center rounded-full text-[11px] font-bold text-white ${warn ? "bg-bad" : "bg-accent"}`}>
-          {warn ? "!" : "i"}
-        </span>
+    <aside className={`my-7 rounded-r-xl border-l-4 px-5 py-4 ${warn ? "border-bad bg-bad-bg" : "border-accent bg-accent-soft"}`}>
+      <span className={`mb-1.5 block text-[13px] font-semibold ${warn ? "text-bad" : "text-accent"}`}>
         {warn ? t("careful") : t("note")}
       </span>
-      <div className="text-ink-2"><Rich text={warn ? b.warn : b.tip} /></div>
+      <div className="text-[15.5px] leading-[1.75] text-ink-2"><Rich text={warn ? b.warn : b.tip} /></div>
     </aside>
   );
 }
@@ -102,6 +120,7 @@ export function LessonView({ id, n }: { id: string; n: number }) {
     });
   const hrefFor = (i: number) => (i === 0 ? `/stack/${id}` : `/stack/${id}/learn/${i}`);
   const isLast = n === s.lessons.length - 1;
+  const heads = lesson.blocks.flatMap((b, i) => ("h" in b ? [{ b, i }] : []));
 
   return (
     <div className="grid gap-8 pb-20 pt-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
@@ -144,8 +163,20 @@ export function LessonView({ id, n }: { id: string; n: number }) {
           {t("lessonOf", { a: n + 1, b: s.lessons.length })}
         </span>
         <h2 className="display mb-6 mt-4 text-[clamp(26px,3.2vw,34px)]">{tr(lesson.title)}</h2>
+        {heads.length >= 2 && (
+          <nav className="no-print mb-8 rounded-xl border border-rule px-5 py-4">
+            <div className="mb-2 text-[12.5px] font-semibold uppercase tracking-wider text-muted">{t("onThisPage")}</div>
+            <ol className="grid gap-x-6 gap-y-1.5 text-[14.5px] sm:grid-cols-2">
+              {heads.map(({ b, i }) => (
+                <li key={i}>
+                  <a href={`#${slug(i)}`} className="text-ink-2 hover:text-accent">{tr(b.h)}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         {lesson.blocks.map((b, i) => (
-          <BlockView key={i} b={b} stack={s} />
+          <BlockView key={i} b={b} stack={s} i={i} />
         ))}
 
         <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-rule pt-6">
