@@ -13,7 +13,7 @@ const WORDS: Record<string, string> = {
   bash: "npm npx node pip python mvn docker kubectl prisma cd export sudo",
   dockerfile: "FROM AS RUN COPY ADD WORKDIR CMD ENTRYPOINT EXPOSE ENV ARG USER HEALTHCHECK VOLUME LABEL",
   yaml: "true false null",
-  sql: "SELECT FROM WHERE JOIN ON AND OR INSERT INTO VALUES UPDATE SET DELETE GROUP BY ORDER LIMIT",
+  sql: "SELECT FROM WHERE JOIN LEFT RIGHT INNER OUTER FULL CROSS ON USING AND OR NOT IN IS NULL LIKE BETWEEN EXISTS AS DISTINCT INSERT INTO VALUES UPDATE SET DELETE RETURNING CONFLICT DO GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET UNION ALL WITH RECURSIVE CASE WHEN THEN ELSE END OVER PARTITION ROWS PRECEDING FOLLOWING CURRENT ROW FILTER CREATE TABLE INDEX PRIMARY KEY UNIQUE REFERENCES CHECK DEFAULT CASCADE BEGIN COMMIT ROLLBACK FOR EXPLAIN ANALYZE EXCLUDED true false",
   properties: "",
   text: "",
   cpp: "auto bool break case catch char class const continue default delete do double else enum explicit false for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof size_t static struct switch template this throw true try typedef typename unsigned using virtual void while include define",
@@ -28,6 +28,7 @@ const SETS = Object.fromEntries(
 const HASH_COMMENT = new Set(["py", "bash", "yaml", "dockerfile", "properties"]);
 
 const RE_HASH = /(#[^\n]*)|("""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@@?[\w.]+)|(\b\d[\d_]*(?:\.\d+)?(?:[a-zA-Z]+)?\b)|([A-Za-z_$][\w$]*)/g;
+const RE_SQL = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:''|[^'\n])*')|(@@?[\w.]+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
 const RE_SLASH = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(@@?[\w.]+)|(\b\d[\d_]*(?:\.\d+)?[lLfF]?\b)|([A-Za-z_$][\w$]*)/g;
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;"));
@@ -37,7 +38,7 @@ const span = (cls: string, s: string) => `<span class="tok-${cls}">${esc(s)}</sp
 export function highlight(src: string, lang: CodeLang = "ts"): string {
   if (lang === "text") return esc(src);
   const kw = SETS[lang] ?? SETS.ts;
-  const re = new RegExp((HASH_COMMENT.has(lang) ? RE_HASH : RE_SLASH).source, "g");
+  const re = new RegExp((lang === "sql" ? RE_SQL : HASH_COMMENT.has(lang) ? RE_HASH : RE_SLASH).source, "g");
   let out = "";
   let last = 0;
   let m: RegExpExecArray | null;

@@ -2,11 +2,11 @@
 
 Syntax lessons, challenges and cheat sheets for interview prep, in English and Thai, with dark and light themes.
 
-**Tracks (16):**
+**Tracks (17):**
 
 - **My university courses:** Software Architecture · Computer Security · Data Structures (C++)
 - **Languages:** Python · TypeScript · Go
-- **Backend:** Node.js · Spring Boot (+ Java) · Prisma · Redis
+- **Backend:** Node.js · Spring Boot (+ Java) · Prisma · SQL · Redis
 - **Frontend:** Next.js · Angular
 - **DevOps:** Docker · Kubernetes
 - **Fundamentals:** Design Patterns · Algorithms & Interview

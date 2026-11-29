@@ -5,6 +5,7 @@ import { nodejs } from "./nodejs";
 import { springboot } from "./springboot";
 import { prisma } from "./prisma";
 import { redis } from "./redis";
+import { sql } from "./sql";
 import { nextjs } from "./nextjs";
 import { angular } from "./angular";
 import { docker } from "./docker";
@@ -21,7 +22,7 @@ export * from "./types";
 
 export const stacks: Stack[] = [
   python, typescript, golang,
-  nodejs, springboot, prisma, redis,
+  nodejs, springboot, prisma, sql, redis,
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa,

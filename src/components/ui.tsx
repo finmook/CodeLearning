@@ -81,6 +81,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   dsa: { text: "{ }", color: "#be185d" },
   golang: { text: "Go", color: "#00a7d0" },
   redis: { text: "Rd", color: "#d82c20" },
+  sql: { text: "SQL", color: "#336791" },
   angular: { text: "Ng", color: "#c3002f" },
   swarch: { text: "SA", color: "#4f46e5" },
   compsec: { text: "Sec", color: "#0f766e" },
