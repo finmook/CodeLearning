@@ -21,7 +21,7 @@ Each track has three tabs:
 
 Also included:
 
-- **Problems** (`/problems`): 27 LeetCode-style problems, some based on my Data Structures quizzes. Write JavaScript or Python and run them against the tests in the browser. The page has hints, a solution and an interview timer. JS runs in a Web Worker with a 4 s limit. Python runs on Pyodide, loaded from the jsDelivr CDN the first time you use it, so it needs internet.
+- **Problems** (`/problems`): 27 LeetCode-style problems, some based on my Data Structures quizzes. Write JavaScript, TypeScript or Python and run them against the tests in the browser. The page has hints, a solution and an interview timer. JS runs in a Web Worker with a 4 s limit. TypeScript has its types stripped by Sucrase (no type checking) and then runs the same way; its starter signatures are generated from each problem's tests. Python runs on Pyodide, loaded from the jsDelivr CDN the first time you use it, so it needs internet.
 - **Drill** (`/drill`): 10 random questions from every track.
 - **All cheat sheets** (`/cheatsheets`): every sheet on one page, with a search across all of them.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Problem } from "@/content/types";
+import { stripTypes, type RunLang } from "./tsgen";
 
 export type TestResult = { ok: boolean; value?: unknown; error?: string };
 export type RunOutcome =
@@ -132,8 +133,16 @@ function runPy(code: string, fn: string, tests: Problem["tests"], onLoaded: () =
   });
 }
 
-export function runTests(problem: Problem, lang: "js" | "py", code: string, onPyLoaded: () => void) {
-  return lang === "js" ? runJs(code, problem.js.fn, problem.tests) : runPy(code, problem.py.fn, problem.tests, onPyLoaded);
+export async function runTests(problem: Problem, lang: RunLang, code: string, onPyLoaded: () => void): Promise<RunOutcome> {
+  if (lang === "py") return runPy(code, problem.py.fn, problem.tests, onPyLoaded);
+  if (lang === "ts") {
+    try {
+      code = await stripTypes(code);
+    } catch (err) {
+      return { kind: "error", error: "TypeScript syntax error: " + (err instanceof Error ? err.message : String(err)), logs: [] };
+    }
+  }
+  return runJs(code, problem.js.fn, problem.tests);
 }
 
 /* ---------- comparing results ---------- */

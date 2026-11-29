@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { problems, type Problem } from "@/content";
 import { normalise, runTests, type RunOutcome } from "@/lib/runner";
+import { sourceFor, type RunLang } from "@/lib/tsgen";
 import { usePrefs } from "./prefs";
 import { useRememberPage } from "./stack";
 import { Code, Eyebrow, Rich } from "./ui";
@@ -171,7 +172,12 @@ function Editor({ value, onChange, onRun }: { value: string; onChange: (s: strin
 }
 
 /* ---------------- workspace ---------------- */
-type Lang = "js" | "py";
+type Lang = RunLang;
+const LANGS: { id: Lang; label: string }[] = [
+  { id: "js", label: "JavaScript" },
+  { id: "ts", label: "TypeScript" },
+  { id: "py", label: "Python" },
+];
 const storeKey = (id: string, lang: Lang) => `fn:code:${id}:${lang}`;
 
 export function ProblemWorkspace({ id }: { id: string }) {
@@ -188,7 +194,7 @@ export function ProblemWorkspace({ id }: { id: string }) {
     const l = (localStorage.getItem("fn:plang") as Lang) || "js";
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from localStorage after hydration
     setLang(l);
-    setCode(localStorage.getItem(storeKey(id, l)) ?? p[l].starter);
+    setCode(localStorage.getItem(storeKey(id, l)) ?? sourceFor(p, l).starter);
   }, [id, p]);
 
   const changeCode = (s: string) => {
@@ -199,7 +205,7 @@ export function ProblemWorkspace({ id }: { id: string }) {
   const switchLang = (l: Lang) => {
     setLang(l);
     localStorage.setItem("fn:plang", l);
-    setCode(localStorage.getItem(storeKey(id, l)) ?? p[l].starter);
+    setCode(localStorage.getItem(storeKey(id, l)) ?? sourceFor(p, l).starter);
     setOutcome(null);
   };
 
@@ -262,7 +268,7 @@ export function ProblemWorkspace({ id }: { id: string }) {
               </summary>
               <div className="pt-2.5">
                 <p className="mb-2 text-[14px] italic text-muted">{t("solutionWarn")}</p>
-                <Code code={p[lang].solution} lang={lang} />
+                <Code code={sourceFor(p, lang).solution} lang={lang} />
                 <p className="text-[14px] text-ink-2">
                   <span className="eyebrow mr-2">{t("complexity")}</span>
                   <Rich text={p.complexity} />
@@ -279,16 +285,16 @@ export function ProblemWorkspace({ id }: { id: string }) {
         <section className="flex min-w-0 flex-col gap-3.5 pb-14 pt-5 lg:pl-8">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="inline-flex overflow-hidden rounded-xl border border-rule">
-              {(["js", "py"] as const).map((l) => (
+              {LANGS.map(({ id: l, label }, i) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => switchLang(l)}
-                  className={`px-3 py-1.5 font-mono text-[12.5px] font-medium ${l === "py" ? "border-l border-rule" : ""} ${
+                  className={`px-3 py-1.5 font-mono text-[12.5px] font-medium ${i > 0 ? "border-l border-rule" : ""} ${
                     lang === l ? "bg-accent text-accent-ink" : "bg-paper text-muted hover:text-ink"
                   }`}
                 >
-                  {l === "js" ? "JavaScript" : "Python"}
+                  {label}
                 </button>
               ))}
             </div>
@@ -305,7 +311,7 @@ export function ProblemWorkspace({ id }: { id: string }) {
               type="button"
               className="btn btn-ghost"
               onClick={() => {
-                if (confirm(t("resetConfirm"))) changeCode(p[lang].starter);
+                if (confirm(t("resetConfirm"))) changeCode(sourceFor(p, lang).starter);
               }}
             >
               {t("reset")}
