@@ -1,14 +1,15 @@
 import { L, type Stack } from "./types";
+import { cloudLessons } from "./guides/sds-cloud";
 
 export const sds: Stack = {
   id: "sds",
   name: "Software-Defined Systems (SDN)",
   group: "course",
   lang: "bash",
-  tagline: L("Controllers, OpenFlow, P4, Mininet & ONOS", "Controller, OpenFlow, P4, Mininet และ ONOS"),
+  tagline: L("SDN, ONOS lab, virtualization, cloud design & edge", "SDN, แล็บ ONOS, virtualization, การออกแบบ cloud และ edge"),
   blurb: L(
-    "Course 2110415, the Software-Defined Network unit, summarised from the lecture and the hands-on lab: why SDN separates control from forwarding, OpenFlow flow tables, the three planes and their APIs, controllers (Ryu, ONOS), P4, SDN in real networks, and the Mininet + ONOS assignment with REST flow rules.",
-    "วิชา 2110415 หัวข้อ Software-Defined Network สรุปจากสไลด์บรรยายและ hands-on lab: ทำไม SDN แยกการควบคุมออกจากการส่งต่อ, flow table ของ OpenFlow, สาม plane และ API, controller (Ryu, ONOS), P4, SDN ในเครือข่ายจริง และ assignment Mininet + ONOS ที่ตั้ง flow rule ผ่าน REST",
+    "Course 2110415, the Software-Defined Network unit, summarised from the lecture and the hands-on lab: why SDN separates control from forwarding, OpenFlow flow tables, the three planes and their APIs, controllers (Ryu, ONOS), P4, SDN in real networks, and the Mininet + ONOS assignment with REST flow rules. Also covers the rest of the exam: virtualization vs containers, SDN benefits in the cloud, how to design a cloud system (with a full TCAS1 admission-system answer), the trade-offs between EBS, instance store, S3, DynamoDB and other services, and edge computing.",
+    "วิชา 2110415 หัวข้อ Software-Defined Network สรุปจากสไลด์บรรยายและ hands-on lab: ทำไม SDN แยกการควบคุมออกจากการส่งต่อ, flow table ของ OpenFlow, สาม plane และ API, controller (Ryu, ONOS), P4, SDN ในเครือข่ายจริง และ assignment Mininet + ONOS ที่ตั้ง flow rule ผ่าน REST และครอบคลุมส่วนอื่นของข้อสอบ: virtualization เทียบกับ container, ประโยชน์ของ SDN ใน cloud, วิธีออกแบบระบบบน cloud (พร้อมคำตอบเต็มของระบบรับสมัคร TCAS1), ข้อแลกเปลี่ยนระหว่าง EBS, instance store, S3, DynamoDB และ service อื่น และ edge computing",
   ),
   lessons: [
     {
@@ -500,6 +501,7 @@ Handy values
         ]},
       ],
     },
+    ...cloudLessons,
   ],
   quiz: [
     { type: "mcq", q: L("What does SDN separate?", "SDN แยกอะไรออกจากกัน?"),
@@ -547,6 +549,26 @@ Handy values
     { type: "mcq", q: L("Why can't OpenFlow directly match Zoom or TeamViewer traffic?", "ทำไม OpenFlow ถึง match traffic ของ Zoom หรือ TeamViewer โดยตรงไม่ได้?"),
       options: [L("They use IPv6 only", "ใช้แค่ IPv6"), L("OpenFlow matches only up to layer 4", "OpenFlow match ได้แค่ถึง layer 4"), L("They don't use IP", "ไม่ได้ใช้ IP"), L("ONOS blocks them", "ONOS block ไว้")], answer: 1,
       explain: L("Application identity is above L4; you need port heuristics or deep packet inspection.", "การระบุ application อยู่เหนือ L4 จึงต้องเดาจาก port หรือใช้ deep packet inspection") },
+    { type: "mcq", q: L("An EC2 instance with data on its instance store is stopped and started. What happens to that data?", "หยุดแล้วเปิด EC2 ที่มีข้อมูลบน instance store ข้อมูลนั้นเป็นอย่างไร?"),
+      options: [L("It's kept", "ยังอยู่"), L("It's lost", "หายไป"), L("It moves to EBS", "ย้ายไป EBS"), L("It moves to S3", "ย้ายไป S3")], answer: 1,
+      explain: L("Instance store is ephemeral; use EBS or S3 for anything you must keep.", "instance store ไม่ถาวร ของที่ต้องเก็บให้ใช้ EBS หรือ S3") },
+    { type: "mcq", q: L("Where should applicants' portfolio PDFs for an auto-scaled web app be stored?", "ควรเก็บ PDF portfolio ของผู้สมัครในเว็บแอปที่ auto scale ไว้ที่ไหน?"),
+      options: [L("EBS on one instance", "EBS บน instance เดียว"), L("Instance store", "instance store"), L("S3, uploaded with pre-signed URLs", "S3 โดยอัปโหลดด้วย pre-signed URL"), L("Inside DynamoDB items", "ใน item ของ DynamoDB")], answer: 2,
+      explain: L("S3 is durable across AZs, shared by every server and takes uploads directly from browsers.", "S3 คงทนข้าม AZ ทุก server ใช้ร่วมกันได้ และรับไฟล์จาก browser ได้ตรงๆ") },
+    { type: "mcq", q: L("Which workload fits DynamoDB better than a relational database?", "งานไหนเหมาะกับ DynamoDB มากกว่า relational database?"),
+      options: [L("Ad-hoc reports with joins", "รายงานแบบ ad-hoc ที่มี join"), L("Huge numbers of lookups by a known key", "การค้นด้วย key ที่รู้ล่วงหน้าจำนวนมหาศาล"), L("Multi-table transactions with complex constraints", "transaction หลายตารางที่มีเงื่อนไขซับซ้อน"), L("Exploring data with unknown queries", "สำรวจข้อมูลด้วย query ที่ยังไม่รู้")], answer: 1,
+      explain: L("DynamoDB scales simple key access; relational DBs win for joins and flexible queries.", "DynamoDB ขยายการเข้าถึงด้วย key แบบง่าย ส่วน relational DB ชนะเรื่อง join และ query ที่ยืดหยุ่น") },
+    { type: "mcq", q: L("Why can't containers fully replace VMs between untrusted cloud tenants?", "ทำไม container แทน VM ระหว่างผู้เช่า cloud ที่ไม่ไว้ใจกันได้ไม่หมด?"),
+      options: [L("Containers are slower", "container ช้ากว่า"), L("All containers share the host kernel, so isolation is weaker", "container ทุกตัวใช้ kernel ของ host ร่วมกัน การแยกจึงอ่อนกว่า"), L("Containers can't use networking", "container ใช้เครือข่ายไม่ได้"), L("Containers need a GPU", "container ต้องใช้ GPU")], answer: 1,
+      explain: L("A kernel exploit can escape containers; clouds keep VMs or microVMs (Firecracker) between tenants.", "ช่องโหว่ใน kernel หลุดออกจาก container ได้ cloud จึงยังคั่นผู้เช่าด้วย VM หรือ microVM (Firecracker)") },
+    { type: "fill", q: L("Linux features that isolate (1) and limit resources of (2) containers.", "ฟีเจอร์ของ Linux ที่แยก (1) และจำกัดทรัพยากร (2) ของ container"), lang: "text", code: `(1) ____   (2) cgroups`, answer: ["namespaces", "namespace"],
+      explain: L("Namespaces give each container its own view; cgroups cap CPU and memory.", "namespace ให้แต่ละ container มองระบบแยกกัน ส่วน cgroup จำกัด CPU และ memory") },
+    { type: "mcq", q: L("Which SDN property lets each cloud tenant have its own private network with overlapping IPs?", "คุณสมบัติไหนของ SDN ที่ทำให้ผู้เช่า cloud แต่ละรายมีเครือข่ายส่วนตัวที่ IP ซ้อนกันได้?"),
+      options: [L("Network virtualization with overlays (VPC)", "network virtualization ด้วย overlay (VPC)"), L("Distributed OSPF", "OSPF แบบกระจาย"), L("Bigger switches", "switch ที่ใหญ่ขึ้น"), L("Static routing", "static routing")], answer: 0,
+      explain: L("The controller programs virtual switches to encapsulate each tenant's traffic (VXLAN/Geneve).", "controller โปรแกรม virtual switch ให้ห่อ traffic ของผู้เช่าแต่ละราย (VXLAN/Geneve)") },
+    { type: "mcq", q: L("A factory has 200 cameras and needs millisecond reactions even if the internet fails. Where should inference run?", "โรงงานมีกล้อง 200 ตัวและต้องตอบสนองระดับมิลลิวินาทีแม้ internet ล่ม ควรรัน inference ที่ไหน?"),
+      options: [L("Cloud region", "region ของ cloud"), L("At the edge, on-site", "ที่ edge ในพื้นที่"), L("On a CDN only", "บน CDN อย่างเดียว"), L("In the browser", "ใน browser")], answer: 1,
+      explain: L("Latency, bandwidth and autonomy all point to the edge; send only events to the cloud.", "latency, bandwidth และการทำงานได้เอง ชี้ไปที่ edge ทั้งหมด แล้วส่งแค่ event ไป cloud") },
   ],
   cheat: [
     { title: L("Concepts", "แนวคิด"), rows: [
@@ -587,6 +609,29 @@ Handy values
       ["ETH_TYPE 0x0800 IPv4 · 0x0806 ARP", L("Ether types", "ether type")],
       ["IP_PROTO 1 ICMP · 6 TCP · 17 UDP", L("Protocol numbers", "protocol number")],
       ["\"instructions\": []", L("Drop", "drop")],
+    ]},
+    { title: L("Cloud storage & databases", "Storage และ database บน cloud"), rows: [
+      ["Instance store", L("Fastest local disk; lost on stop: cache/scratch only", "disk ในเครื่องที่เร็วที่สุด หายเมื่อหยุด ใช้กับ cache/ชั่วคราวเท่านั้น")],
+      ["EBS", L("Persistent block disk; one AZ, one VM; snapshots", "block disk ถาวร AZ เดียว VM เดียว มี snapshot")],
+      ["EFS", L("Shared NFS across VMs and AZs; pricier", "NFS แชร์ข้าม VM และ AZ แพงกว่า")],
+      ["S3", L("Objects over HTTP; 11 nines; cheapest; uploads, backups, static web", "object ผ่าน HTTP, 11 nines, ถูกที่สุด, ไฟล์อัปโหลด backup เว็บ static")],
+      ["RDS / Aurora", L("SQL, joins, ACID; Multi-AZ; vertical writes", "SQL, join, ACID, Multi-AZ, เขียนขยายแนวตั้ง")],
+      ["DynamoDB", L("Key-value at any scale; design by access pattern; no joins", "key-value ทุกขนาด ออกแบบตามรูปแบบการเข้าถึง ไม่มี join")],
+      ["ElastiCache", L("In-memory cache, sessions; not source of truth", "cache ใน memory, session ไม่ใช่แหล่งข้อมูลหลัก")],
+    ]},
+    { title: L("Compute & scaling", "Compute และการขยาย"), rows: [
+      ["EC2 / Fargate / Lambda", L("Control ↔ no servers ↔ per-event, 15-min limit", "ควบคุมได้ ↔ ไม่ต้องดูแล server ↔ ต่อ event จำกัด 15 นาที")],
+      ["ALB + Auto Scaling, 2+ AZs", L("Stateless app tier, highly available", "ชั้นแอปแบบ stateless พร้อมใช้งานสูง")],
+      ["CloudFront (CDN) + WAF", L("Absorb read spikes and attacks", "รับพีกของการอ่านและการโจมตี")],
+      ["SQS + workers", L("Absorb write spikes; idempotent consumers", "รับพีกของการเขียน ผู้บริโภคต้อง idempotent")],
+      ["Scheduled scaling", L("Pre-scale before known spikes (deadline, results)", "ขยายล่วงหน้าก่อนพีกที่รู้ (ปิดรับ, ประกาศผล)")],
+    ]},
+    { title: L("Virtualization & edge", "Virtualization และ edge"), rows: [
+      ["Type 1 / Type 2 hypervisor", L("Bare metal (cloud) / on a host OS (laptop)", "บน hardware ตรง (cloud) / บน host OS (laptop)")],
+      ["VM vs container", L("Own kernel, strong isolation vs shared kernel, fast and dense", "kernel ของตัวเอง แยกเข้ม กับ kernel ร่วม เร็วและหนาแน่น")],
+      ["namespaces + cgroups", L("Container isolation + resource limits", "การแยกของ container + จำกัดทรัพยากร")],
+      ["Firecracker microVM", L("VM isolation at container speed (Lambda, Fargate)", "การแยกระดับ VM ที่ความเร็วแบบ container (Lambda, Fargate)")],
+      ["Device → edge → fog/MEC → cloud", L("Place tasks by latency and data size", "วางงานตาม latency และขนาดข้อมูล")],
     ]},
   ],
 };
