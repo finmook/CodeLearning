@@ -91,6 +91,107 @@ p.x();                               // accessor is x(), not getX()` },
     ],
   },
   {
+    title: L("Control flow: if, switch & loops", "Control flow: if, switch และลูป"),
+    blocks: [
+      { p: L(
+        "Every program is built from three moves: do things in order, choose between paths (`if`, `switch`), and repeat (loops). Java's versions look like C, but modern Java adds a cleaner `switch` and pattern matching. This lesson shows each form and when to reach for it.",
+        "ทุกโปรแกรมสร้างจาก 3 อย่าง: ทำตามลำดับ เลือกทาง (`if`, `switch`) และทำซ้ำ (ลูป) ของ Java หน้าตาคล้าย C แต่ Java สมัยใหม่เพิ่ม `switch` ที่สะอาดกว่าและ pattern matching บทนี้แสดงแต่ละแบบและบอกว่าควรใช้เมื่อไหร่",
+      )},
+      { h: L("if / else and the ternary", "if / else และ ternary") },
+      { p: L(
+        "Conditions must be a real `boolean`. Unlike JavaScript, Java won't treat `0` or `null` as false, so `if (count)` doesn't compile. Use `&&` and `||`, which short-circuit: in `user != null && user.isAdmin()`, the second part never runs when `user` is null. For a simple choice between two values, the ternary `cond ? a : b` is shorter.",
+        "เงื่อนไขต้องเป็น `boolean` จริงๆ Java ไม่ถือว่า `0` หรือ `null` เป็น false แบบ JavaScript ดังนั้น `if (count)` จะ compile ไม่ผ่าน ใช้ `&&` และ `||` ซึ่ง short-circuit: ใน `user != null && user.isAdmin()` ส่วนหลังจะไม่ถูกรันเลยถ้า `user` เป็น null ถ้าแค่เลือกระหว่างสองค่า ternary `cond ? a : b` จะสั้นกว่า",
+      )},
+      { code: `if (score >= 80) {
+  grade = "A";
+} else if (score >= 70) {
+  grade = "B";
+} else {
+  grade = "F";
+}
+
+String label = stock > 0 ? "in stock" : "sold out";
+
+// pattern matching for instanceof (Java 16+): test and cast in one step
+if (shape instanceof Circle c) {
+  area = Math.PI * c.r() * c.r();
+}` },
+      { h: L("switch: old and new", "switch: แบบเก่าและแบบใหม่") },
+      { p: L(
+        "The old `switch` with `case X:` falls through to the next case unless you write `break`, a classic bug. The **arrow switch** (Java 14+) never falls through, can return a value, and the compiler checks that an enum switch covers every value.",
+        "`switch` แบบเก่าที่ใช้ `case X:` จะไหลต่อไป case ถัดไปถ้าไม่เขียน `break` ซึ่งเป็นบั๊กคลาสสิก **switch แบบลูกศร** (Java 14+) ไม่ไหลต่อ คืนค่าได้ และ compiler เช็กให้ว่า switch ของ enum ครอบคลุมทุกค่า",
+      )},
+      { code: `// old style: needs break
+switch (day) {
+  case SAT:
+  case SUN:
+    type = "weekend";
+    break;
+  default:
+    type = "weekday";
+}
+
+// arrow style: an expression, no fall-through
+String type = switch (day) {
+  case SAT, SUN -> "weekend";
+  default -> "weekday";
+};
+
+int fee = switch (status) {
+  case NEW -> 0;
+  case LATE -> {
+    log.warn("late order");
+    yield 50;                 // 'yield' returns a value from a block
+  }
+  default -> 10;
+};` },
+      { h: L("Loops", "ลูป") },
+      { p: L(
+        "Use the **classic for** when you need the index, the **for-each** when you just need each element, and **while** when you don't know in advance how many times to loop. `break` leaves the loop; `continue` skips to the next round. To leave nested loops at once, put a **label** on the outer loop.",
+        "ใช้ **for แบบคลาสสิก** เมื่อต้องการ index, ใช้ **for-each** เมื่อแค่ต้องการแต่ละสมาชิก และใช้ **while** เมื่อไม่รู้ล่วงหน้าว่าจะวนกี่รอบ `break` ออกจากลูป `continue` ข้ามไปรอบถัดไป ถ้าต้องการออกจากลูปซ้อนในครั้งเดียว ให้ติด **label** ที่ลูปนอก",
+      )},
+      { code: `for (int i = 0; i < arr.length; i++) { sum += arr[i]; }
+
+for (String name : names) { System.out.println(name); }
+
+for (Map.Entry<String, Integer> e : counts.entrySet()) {
+  System.out.println(e.getKey() + " = " + e.getValue());
+}
+
+int lo = 0, hi = n - 1;
+while (lo <= hi) { /* binary search */ }
+
+outer:
+for (int r = 0; r < rows; r++) {
+  for (int c = 0; c < cols; c++) {
+    if (grid[r][c] == target) break outer;
+  }
+}` },
+      { warn: L(
+        "Don't remove items from a list inside a for-each over the same list; it throws `ConcurrentModificationException`. Use `list.removeIf(x -> ...)` or an explicit `Iterator` instead.",
+        "อย่าลบสมาชิกออกจาก list ระหว่าง for-each บน list เดียวกัน จะได้ `ConcurrentModificationException` ให้ใช้ `list.removeIf(x -> ...)` หรือ `Iterator` แทน",
+      )},
+      { h: L("Exceptions as control flow", "Exception ในฐานะ control flow") },
+      { p: L(
+        "`try` / `catch` / `finally` handles errors. **Checked** exceptions (like `IOException`) must be caught or declared with `throws`; **unchecked** ones (`RuntimeException` and its children) don't. Spring code mostly throws unchecked exceptions. Use **try-with-resources** for anything that must be closed.",
+        "`try` / `catch` / `finally` ใช้จัดการ error exception แบบ **checked** (เช่น `IOException`) ต้อง catch หรือประกาศ `throws` ส่วนแบบ **unchecked** (`RuntimeException` และลูกของมัน) ไม่ต้อง โค้ด Spring ส่วนใหญ่ throw แบบ unchecked และใช้ **try-with-resources** กับทุกอย่างที่ต้องปิด",
+      )},
+      { code: `try (var reader = Files.newBufferedReader(path)) {   // closed automatically
+  return reader.readLine();
+} catch (IOException e) {
+  throw new UncheckedIOException(e);
+} finally {
+  log.info("done");
+}` },
+      { summary: [
+        L("Conditions must be `boolean`; `&&` / `||` short-circuit.", "เงื่อนไขต้องเป็น `boolean` และ `&&` / `||` short-circuit"),
+        L("Prefer the arrow `switch`: no fall-through, returns a value, `yield` inside blocks.", "ใช้ `switch` แบบลูกศร: ไม่ไหลต่อ คืนค่าได้ และใช้ `yield` ในบล็อก"),
+        L("for = need index, for-each = each element, while = unknown count; labels break nested loops.", "for = ต้องการ index, for-each = แต่ละสมาชิก, while = ไม่รู้จำนวนรอบ และใช้ label ออกจากลูปซ้อน"),
+        L("Don't modify a list while for-each-ing it; use `removeIf`.", "อย่าแก้ list ระหว่าง for-each ให้ใช้ `removeIf`"),
+      ]},
+    ],
+  },
+  {
     title: L("Lambdas, streams & Optional", "Lambda, stream และ Optional"),
     blocks: [
       { p: L(
@@ -148,6 +249,104 @@ found.ifPresent(user -> log.info("found {}", user.name()));` },
         L("Stream = source → intermediate ops → one terminal op. Lazy and single-use.", "stream = ต้นทาง → operation ระหว่างทาง → operation ปลายทางหนึ่งตัว เป็นแบบ lazy และใช้ได้ครั้งเดียว"),
         L("`groupingBy`, `counting`, `joining`, `mapToInt().sum()` cover most needs.", "`groupingBy`, `counting`, `joining`, `mapToInt().sum()` ครอบคลุมงานส่วนใหญ่"),
         L("Unwrap Optional with `map`/`orElse`/`orElseThrow`, not `get()`.", "แกะ Optional ด้วย `map`/`orElse`/`orElseThrow` ไม่ใช่ `get()`"),
+      ]},
+    ],
+  },
+  {
+    title: L("How Spring Boot works", "Spring Boot ทำงานอย่างไร"),
+    blocks: [
+      { p: L(
+        "Spring Boot can feel like magic: you write a class with a few annotations and suddenly there's a web server, a database pool and JSON conversion. None of it is magic. This lesson walks through what happens from `main()` to the first HTTP response, so you can explain it in an interview and debug it when it goes wrong.",
+        "Spring Boot อาจดูเหมือนเวทมนตร์: เขียน class ที่มี annotation ไม่กี่ตัวแล้วก็มี web server, connection pool ของ database และการแปลง JSON ขึ้นมาเอง แต่ไม่มีอะไรเป็นเวทมนตร์ บทนี้ไล่ดูว่าเกิดอะไรขึ้นตั้งแต่ `main()` ถึง HTTP response แรก เพื่อให้อธิบายได้ตอนสัมภาษณ์ และ debug ได้ตอนมันพัง",
+      )},
+      { h: L("Spring vs Spring Boot", "Spring กับ Spring Boot") },
+      { p: L(
+        "**Spring Framework** is the core: the container that creates beans, plus modules for web (Spring MVC), data, security and so on. Plain Spring needs a lot of setup. **Spring Boot** sits on top and adds three things: **starters** (one dependency that pulls in a tested set of libraries), **auto-configuration** (sensible beans created for you), and an **embedded server** so the app runs as a plain `java -jar`.",
+        "**Spring Framework** คือแกนหลัก: container ที่สร้าง bean และ module สำหรับ web (Spring MVC), data, security ฯลฯ Spring เปล่าๆ ต้องตั้งค่าเยอะ **Spring Boot** อยู่ด้านบนและเพิ่ม 3 อย่าง: **starter** (dependency ตัวเดียวที่ดึงชุด library ที่ทดสอบแล้วมาให้), **auto-configuration** (สร้าง bean ที่เหมาะสมให้อัตโนมัติ) และ **embedded server** ทำให้รันแอปด้วย `java -jar` ธรรมดาได้",
+      )},
+      { h: L("Starters", "Starter") },
+      { p: L(
+        "Instead of choosing compatible versions of Tomcat, Jackson and Hibernate yourself, you add a starter. The Spring Boot parent manages versions, so you don't write version numbers for these.",
+        "แทนที่จะเลือก version ของ Tomcat, Jackson และ Hibernate ที่เข้ากันได้เอง เราแค่เพิ่ม starter แล้ว Spring Boot parent จะจัดการ version ให้ จึงไม่ต้องเขียนเลข version ของพวกนี้",
+      )},
+      { list: [
+        L("`spring-boot-starter-web`: Spring MVC, embedded Tomcat, Jackson for JSON.", "`spring-boot-starter-web`: Spring MVC, Tomcat ฝังในตัว, Jackson สำหรับ JSON"),
+        L("`spring-boot-starter-data-jpa`: Hibernate, Spring Data, the HikariCP connection pool.", "`spring-boot-starter-data-jpa`: Hibernate, Spring Data, connection pool HikariCP"),
+        L("`spring-boot-starter-validation`: Bean Validation (`@NotBlank`, `@Email`).", "`spring-boot-starter-validation`: Bean Validation (`@NotBlank`, `@Email`)"),
+        L("`spring-boot-starter-security`: Spring Security.", "`spring-boot-starter-security`: Spring Security"),
+        L("`spring-boot-starter-test`: JUnit 5, Mockito, AssertJ, MockMvc.", "`spring-boot-starter-test`: JUnit 5, Mockito, AssertJ, MockMvc"),
+        L("`spring-boot-starter-actuator`: health checks and metrics endpoints.", "`spring-boot-starter-actuator`: endpoint สำหรับ health check และ metric"),
+      ]},
+      { h: L("What happens at startup", "เกิดอะไรขึ้นตอน startup") },
+      { p: L(
+        "`SpringApplication.run(App.class, args)` does roughly this, in order:",
+        "`SpringApplication.run(App.class, args)` ทำงานประมาณนี้ตามลำดับ:",
+      )},
+      { list: [
+        L("**1. Load configuration** from `application.yml`, environment variables and command-line arguments, and pick the active profile.", "**1. โหลด configuration** จาก `application.yml`, environment variable และ argument ของ command line แล้วเลือก profile ที่ใช้งาน"),
+        L("**2. Create the ApplicationContext**, the container that will hold every bean.", "**2. สร้าง ApplicationContext** ซึ่งเป็น container ที่จะเก็บทุก bean"),
+        L("**3. Component scan:** find every `@Component`, `@Service`, `@Repository`, `@Controller` and `@Configuration` class in your package and below.", "**3. Component scan:** หาทุก class ที่มี `@Component`, `@Service`, `@Repository`, `@Controller` และ `@Configuration` ใน package ของเราและข้างใต้"),
+        L("**4. Auto-configuration:** look at what's on the classpath and what you've already defined, then add the missing beans (a `DataSource`, an `ObjectMapper`, a `DispatcherServlet`…).", "**4. Auto-configuration:** ดูว่ามีอะไรใน classpath และเรากำหนดอะไรไว้แล้ว แล้วเพิ่ม bean ที่ยังขาด (`DataSource`, `ObjectMapper`, `DispatcherServlet`…)"),
+        L("**5. Create and wire beans** in dependency order, injecting each into the constructors that need it. Circular dependencies fail here.", "**5. สร้างและต่อ bean** ตามลำดับ dependency โดย inject เข้า constructor ที่ต้องการ dependency วนกันจะ fail ตรงนี้"),
+        L("**6. Wrap beans in proxies** where needed (`@Transactional`, `@Async`, security), so extra behaviour runs around your methods.", "**6. ครอบ bean ด้วย proxy** ตามที่จำเป็น (`@Transactional`, `@Async`, security) เพื่อให้พฤติกรรมเพิ่มเติมทำงานรอบ method ของเรา"),
+        L("**7. Start the embedded server** (Tomcat on port 8080 by default) and run any `CommandLineRunner` beans.", "**7. เปิด embedded server** (ค่าเริ่มต้นคือ Tomcat ที่ port 8080) แล้วรัน bean ที่เป็น `CommandLineRunner`"),
+      ]},
+      { h: L("How auto-configuration decides", "Auto-configuration ตัดสินใจอย่างไร") },
+      { p: L(
+        "Each auto-configuration class is guarded by **conditions**. For example, the DataSource config is roughly: 'if a JDBC driver is on the classpath, and the user hasn't defined their own `DataSource` bean, create a Hikari pool from `spring.datasource.*`'. That's why adding the PostgreSQL driver 'just works', and why defining your own bean of the same type quietly replaces Boot's.",
+        "auto-configuration แต่ละ class มี **เงื่อนไข** คุมอยู่ เช่น config ของ DataSource ประมาณว่า 'ถ้ามี JDBC driver ใน classpath และผู้ใช้ยังไม่ได้สร้าง bean `DataSource` เอง ให้สร้าง Hikari pool จาก `spring.datasource.*`' นี่คือเหตุผลที่ใส่ driver ของ PostgreSQL แล้ว 'ใช้ได้เลย' และทำไมการสร้าง bean type เดียวกันเองจะแทนที่ของ Boot แบบเงียบๆ",
+      )},
+      { code: `// a simplified view of what Spring Boot ships
+@AutoConfiguration
+@ConditionalOnClass(DataSource.class)              // only if JDBC is on the classpath
+public class DataSourceAutoConfiguration {
+  @Bean
+  @ConditionalOnMissingBean                         // only if you didn't define one
+  DataSource dataSource(DataSourceProperties props) {
+    return props.initializeDataSourceBuilder().build();
+  }
+}` },
+      { tip: L(
+        "Run with `--debug` (or set `debug=true`) to print the **conditions report**: which auto-configurations matched and why the others didn't. It's the fastest way to answer 'why isn't Spring creating my X?'.",
+        "รันด้วย `--debug` (หรือตั้ง `debug=true`) เพื่อพิมพ์ **conditions report**: auto-configuration ไหน match และทำไมตัวอื่นไม่ match เป็นวิธีที่เร็วที่สุดในการตอบว่า 'ทำไม Spring ไม่สร้าง X ให้?'",
+      )},
+      { h: L("The life of a request", "ชีวิตของ request หนึ่งตัว") },
+      { p: L(
+        "When `GET /api/users/7` arrives, it passes through these layers, and the response goes back the same way:",
+        "เมื่อ `GET /api/users/7` เข้ามา มันผ่านชั้นต่างๆ ตามนี้ และ response ก็ย้อนกลับทางเดิม:",
+      )},
+      { list: [
+        L("**Tomcat** accepts the connection and hands the request to a worker thread.", "**Tomcat** รับ connection แล้วส่ง request ให้ worker thread"),
+        L("**Filters** run first: Spring Security checks the login here, plus CORS and logging filters.", "**Filter** ทำงานก่อน: Spring Security ตรวจ login ที่นี่ รวมถึง filter ของ CORS และ logging"),
+        L("The **DispatcherServlet** (Spring MVC's front controller) finds the controller method whose mapping matches.", "**DispatcherServlet** (front controller ของ Spring MVC) หา method ของ controller ที่ mapping ตรงกัน"),
+        L("Arguments are resolved: path variables converted to `Long`, the JSON body parsed by Jackson, `@Valid` checked.", "แปลง argument: path variable แปลงเป็น `Long`, Jackson parse JSON body, ตรวจ `@Valid`"),
+        L("**Controller → Service → Repository → database**, each layer calling the next.", "**Controller → Service → Repository → database** แต่ละชั้นเรียกชั้นถัดไป"),
+        L("The return value is written as JSON by Jackson; exceptions go to your `@RestControllerAdvice`.", "ค่าที่คืนถูก Jackson เขียนเป็น JSON ส่วน exception ไปที่ `@RestControllerAdvice` ของเรา"),
+      ]},
+      { h: L("A typical project layout", "โครงสร้างโปรเจกต์ทั่วไป") },
+      { code: `src/main/java/com/shop/
+  ShopApplication.java        // @SpringBootApplication, in the root package
+  user/
+    UserController.java       // HTTP in/out only
+    UserService.java          // business rules, @Transactional
+    UserRepository.java       // JpaRepository
+    User.java                 // @Entity
+    UserDto.java              // record returned by the API
+  config/
+    SecurityConfig.java
+src/main/resources/
+  application.yml
+  db/migration/V1__init.sql   // Flyway migrations
+src/test/java/...`, lang: "text" },
+      { tip: L(
+        "Grouping by **feature** (`user/`, `order/`) scales better than grouping by layer (`controllers/`, `services/`): everything you change for one feature sits in one folder.",
+        "การจัดกลุ่มตาม **feature** (`user/`, `order/`) ขยายได้ดีกว่าจัดตามชั้น (`controllers/`, `services/`) เพราะทุกอย่างที่ต้องแก้ของ feature หนึ่งอยู่ในโฟลเดอร์เดียว",
+      )},
+      { summary: [
+        L("Spring = the bean container and modules; Boot = starters + auto-configuration + embedded server.", "Spring = container ของ bean และ module ต่างๆ ส่วน Boot = starter + auto-configuration + embedded server"),
+        L("Startup: config → context → scan → auto-config → wire beans → proxies → server.", "startup: config → context → scan → auto-config → ต่อ bean → proxy → server"),
+        L("Auto-config uses conditions like `@ConditionalOnMissingBean`; your own bean wins. `--debug` shows why.", "auto-config ใช้เงื่อนไขอย่าง `@ConditionalOnMissingBean` bean ของเราชนะเสมอ และ `--debug` บอกเหตุผล"),
+        L("Request path: Tomcat → filters (security) → DispatcherServlet → controller → service → repository.", "เส้นทาง request: Tomcat → filter (security) → DispatcherServlet → controller → service → repository"),
       ]},
     ],
   },
@@ -229,6 +428,118 @@ server:
         L("`@SpringBootApplication` = configuration + auto-configuration + component scan below its package.", "`@SpringBootApplication` = configuration + auto-configuration + component scan ใต้ package ของมัน"),
         L("Prefer constructor injection with `final` fields; use `@Bean` for library classes.", "ใช้ constructor injection กับ field ที่เป็น `final` และใช้ `@Bean` กับ class ของ library"),
         L("Beans are singletons: keep them stateless.", "bean เป็น singleton จึงต้องไม่มี state"),
+      ]},
+    ],
+  },
+  {
+    title: L("The annotations you'll use every day", "Annotation ที่ใช้ทุกวัน"),
+    blocks: [
+      { p: L(
+        "Spring code is mostly plain Java plus annotations. An annotation doesn't do anything by itself; it's a label that Spring reads at startup and reacts to. This lesson groups the common ones by job, says what each one makes Spring do, and ends with a single class that uses many of them together.",
+        "โค้ด Spring ส่วนใหญ่คือ Java ธรรมดาบวก annotation annotation ไม่ได้ทำอะไรเอง มันเป็นป้ายที่ Spring อ่านตอน startup แล้วตอบสนอง บทนี้จัดกลุ่ม annotation ที่ใช้บ่อยตามหน้าที่ บอกว่าแต่ละตัวทำให้ Spring ทำอะไร และปิดท้ายด้วย class เดียวที่ใช้หลายตัวร่วมกัน",
+      )},
+      { h: L("Starting the app and creating beans", "เริ่มแอปและสร้าง bean") },
+      { list: [
+        L("`@SpringBootApplication`: put on the main class. Same as `@Configuration` + `@EnableAutoConfiguration` + `@ComponentScan`.", "`@SpringBootApplication`: ใส่บน main class เท่ากับ `@Configuration` + `@EnableAutoConfiguration` + `@ComponentScan`"),
+        L("`@Component`: 'create one instance of this class and manage it'. The generic bean marker.", "`@Component`: 'สร้าง instance ของ class นี้หนึ่งตัวและดูแลมัน' เป็นป้าย bean แบบทั่วไป"),
+        L("`@Service`: a `@Component` for business logic. Same behaviour, clearer meaning.", "`@Service`: `@Component` สำหรับ business logic ทำงานเหมือนกัน แต่ความหมายชัดกว่า"),
+        L("`@Repository`: a `@Component` for data access; also translates database exceptions into Spring's `DataAccessException`.", "`@Repository`: `@Component` สำหรับเข้าถึงข้อมูล และแปลง exception ของ database เป็น `DataAccessException` ของ Spring"),
+        L("`@Configuration` + `@Bean`: a class of factory methods; each `@Bean` method's return value becomes a bean.", "`@Configuration` + `@Bean`: class ที่มี method สร้าง object ค่าที่แต่ละ method `@Bean` คืนจะกลายเป็น bean"),
+      ]},
+      { h: L("Injection and choosing between beans", "การ inject และการเลือก bean") },
+      { list: [
+        L("`@Autowired`: inject here. Not needed on a single constructor; avoid it on fields.", "`@Autowired`: inject ตรงนี้ ไม่ต้องใส่ถ้ามี constructor เดียว และควรเลี่ยงการใช้กับ field"),
+        L("`@Qualifier(\"stripe\")`: when two beans share a type, pick one by name.", "`@Qualifier(\"stripe\")`: เมื่อมี bean type เดียวกันสองตัว ให้เลือกตามชื่อ"),
+        L("`@Primary`: the default choice when several beans share a type.", "`@Primary`: ตัวเลือกเริ่มต้นเมื่อมีหลาย bean type เดียวกัน"),
+        L("`@Value(\"${app.key:default}\")`: inject one config value, with a fallback after the colon.", "`@Value(\"${app.key:default}\")`: inject ค่า config ค่าเดียว พร้อมค่าสำรองหลัง colon"),
+        L("`@ConfigurationProperties(prefix = \"app\")`: bind a whole group of settings onto a class or record.", "`@ConfigurationProperties(prefix = \"app\")`: ผูกค่าตั้งค่าทั้งกลุ่มเข้ากับ class หรือ record"),
+        L("`@Profile(\"dev\")`: create this bean only when that profile is active.", "`@Profile(\"dev\")`: สร้าง bean นี้เฉพาะเมื่อ profile นั้นถูกเปิด"),
+        L("`@Scope(\"prototype\")`: a new instance every time it's injected, instead of one singleton.", "`@Scope(\"prototype\")`: สร้าง instance ใหม่ทุกครั้งที่ inject แทน singleton ตัวเดียว"),
+      ]},
+      { h: L("Web", "Web") },
+      { list: [
+        L("`@RestController`: `@Controller` + `@ResponseBody`; return values become JSON.", "`@RestController`: `@Controller` + `@ResponseBody` ค่าที่คืนกลายเป็น JSON"),
+        L("`@RequestMapping(\"/api/x\")`: path prefix on the class (or any method + path).", "`@RequestMapping(\"/api/x\")`: path นำหน้าบน class (หรือ method + path ใดๆ)"),
+        L("`@GetMapping` `@PostMapping` `@PutMapping` `@PatchMapping` `@DeleteMapping`: map one HTTP verb + path to a method.", "`@GetMapping` `@PostMapping` `@PutMapping` `@PatchMapping` `@DeleteMapping`: จับคู่ HTTP verb + path หนึ่งตัวกับ method"),
+        L("`@PathVariable` `@RequestParam` `@RequestBody` `@RequestHeader`: where an argument comes from.", "`@PathVariable` `@RequestParam` `@RequestBody` `@RequestHeader`: argument มาจากไหน"),
+        L("`@ResponseStatus(HttpStatus.CREATED)`: the status code to send when the method succeeds (or for an exception class).", "`@ResponseStatus(HttpStatus.CREATED)`: status code ที่จะส่งเมื่อ method สำเร็จ (หรือใช้กับ class ของ exception)"),
+        L("`@RestControllerAdvice` + `@ExceptionHandler`: turn exceptions into error responses for every controller.", "`@RestControllerAdvice` + `@ExceptionHandler`: แปลง exception เป็น error response ให้ทุก controller"),
+        L("`@CrossOrigin`: allow a browser app on another origin to call this endpoint (CORS).", "`@CrossOrigin`: อนุญาตให้แอปบน browser จาก origin อื่นเรียก endpoint นี้ได้ (CORS)"),
+      ]},
+      { h: L("Validation", "Validation") },
+      { list: [
+        L("`@Valid`: 'run the constraints on this argument'. Without it, nothing is checked.", "`@Valid`: 'ตรวจ constraint บน argument นี้' ถ้าไม่ใส่จะไม่มีอะไรถูกตรวจ"),
+        L("`@NotNull` (not null) · `@NotBlank` (string with real text) · `@NotEmpty` (non-empty collection or string).", "`@NotNull` (ไม่เป็น null) · `@NotBlank` (string ที่มีข้อความจริง) · `@NotEmpty` (collection หรือ string ที่ไม่ว่าง)"),
+        L("`@Size(min, max)` · `@Min` / `@Max` · `@Positive` · `@Email` · `@Pattern(regexp)` · `@Past` / `@Future`.", "`@Size(min, max)` · `@Min` / `@Max` · `@Positive` · `@Email` · `@Pattern(regexp)` · `@Past` / `@Future`"),
+        L("`@Validated` on a class: validate `@RequestParam` / `@PathVariable` constraints and method parameters too.", "`@Validated` บน class: validate constraint ของ `@RequestParam` / `@PathVariable` และ parameter ของ method ด้วย"),
+      ]},
+      { h: L("Data (JPA)", "Data (JPA)") },
+      { list: [
+        L("`@Entity` `@Table(name)`: this class is a table.", "`@Entity` `@Table(name)`: class นี้คือตาราง"),
+        L("`@Id` `@GeneratedValue`: the primary key and how it's generated.", "`@Id` `@GeneratedValue`: primary key และวิธีสร้างค่า"),
+        L("`@Column(nullable, unique, length)`: column details. `@Enumerated(EnumType.STRING)`: store enums as text, not numbers.", "`@Column(nullable, unique, length)`: รายละเอียดคอลัมน์ `@Enumerated(EnumType.STRING)`: เก็บ enum เป็นข้อความ ไม่ใช่ตัวเลข"),
+        L("`@ManyToOne` `@OneToMany` `@OneToOne` `@ManyToMany` + `@JoinColumn`: relationships.", "`@ManyToOne` `@OneToMany` `@OneToOne` `@ManyToMany` + `@JoinColumn`: ความสัมพันธ์"),
+        L("`@Query`: write JPQL (or `nativeQuery = true` for SQL) on a repository method.", "`@Query`: เขียน JPQL (หรือ `nativeQuery = true` สำหรับ SQL) บน method ของ repository"),
+        L("`@Transactional`: run the method in one transaction; roll back on runtime exceptions.", "`@Transactional`: รัน method ใน transaction เดียว และ rollback เมื่อเกิด runtime exception"),
+        L("`@CreatedDate` `@LastModifiedDate` (with `@EnableJpaAuditing`): fill timestamps automatically.", "`@CreatedDate` `@LastModifiedDate` (คู่กับ `@EnableJpaAuditing`): ใส่เวลาให้อัตโนมัติ"),
+      ]},
+      { h: L("Behaviour added by proxies", "พฤติกรรมที่เพิ่มผ่าน proxy") },
+      { p: L(
+        "These annotations work because Spring wraps your bean in a proxy that runs extra code before and after the method. They all share the same trap as `@Transactional`: calls from inside the same class skip the proxy.",
+        "annotation กลุ่มนี้ทำงานได้เพราะ Spring ครอบ bean ด้วย proxy ที่รันโค้ดเพิ่มก่อนและหลัง method ทุกตัวมีกับดักเดียวกับ `@Transactional`: การเรียกจากภายใน class เดียวกันจะข้าม proxy",
+      )},
+      { list: [
+        L("`@Async` (+ `@EnableAsync`): run the method on another thread; return `void` or `CompletableFuture`.", "`@Async` (+ `@EnableAsync`): รัน method บน thread อื่น โดยคืน `void` หรือ `CompletableFuture`"),
+        L("`@Scheduled(cron = \"0 0 * * * *\")` (+ `@EnableScheduling`): run on a timer.", "`@Scheduled(cron = \"0 0 * * * *\")` (+ `@EnableScheduling`): รันตามเวลา"),
+        L("`@Cacheable(\"users\")` (+ `@EnableCaching`): remember the result for the same arguments; `@CacheEvict` clears it.", "`@Cacheable(\"users\")` (+ `@EnableCaching`): จำผลลัพธ์สำหรับ argument เดิม และ `@CacheEvict` ล้างมัน"),
+        L("`@PreAuthorize(\"hasRole('ADMIN')\")` (+ `@EnableMethodSecurity`): check permissions before the method runs.", "`@PreAuthorize(\"hasRole('ADMIN')\")` (+ `@EnableMethodSecurity`): ตรวจสิทธิ์ก่อน method ทำงาน"),
+      ]},
+      { h: L("Testing", "การทดสอบ") },
+      { list: [
+        L("`@SpringBootTest`: start the whole app. Slow; use for a few end-to-end tests.", "`@SpringBootTest`: เปิดทั้งแอป ช้า ใช้กับเทสต์ end-to-end ไม่กี่ตัว"),
+        L("`@WebMvcTest(X.class)`: only the web layer for controller X, with `MockMvc`.", "`@WebMvcTest(X.class)`: เฉพาะชั้น web ของ controller X พร้อม `MockMvc`"),
+        L("`@DataJpaTest`: only JPA and repositories, each test rolled back.", "`@DataJpaTest`: เฉพาะ JPA และ repository แต่ละเทสต์ rollback"),
+        L("`@MockitoBean`: replace a bean in the test context with a Mockito mock.", "`@MockitoBean`: แทน bean ใน context ของเทสต์ด้วย mock ของ Mockito"),
+      ]},
+      { h: L("All together", "ใช้ร่วมกัน") },
+      { code: `@RestController
+@RequestMapping("/api/orders")
+@Validated
+public class OrderController {
+  private final OrderService service;
+  public OrderController(OrderService service) { this.service = service; }   // no @Autowired needed
+
+  @GetMapping("/{id}")
+  public OrderDto get(@PathVariable @Positive Long id) {
+    return service.find(id);
+  }
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasRole('USER')")
+  public OrderDto create(@Valid @RequestBody CreateOrder body) {
+    return service.create(body);
+  }
+}
+
+@Service
+public class OrderService {
+  @Transactional
+  public OrderDto create(CreateOrder body) { /* ... */ }
+
+  @Cacheable("orders")
+  @Transactional(readOnly = true)
+  public OrderDto find(Long id) { /* ... */ }
+}` },
+      { tip: L(
+        "In an interview, when asked about an annotation, answer three things: what it marks, what Spring does when it sees it, and one gotcha. For example: '`@Transactional` marks a method as one transaction; Spring wraps the bean in a proxy that begins and commits; self-calls skip the proxy.'",
+        "ตอนสัมภาษณ์ ถ้าถูกถามเรื่อง annotation ให้ตอบ 3 อย่าง: มันติดป้ายอะไร Spring ทำอะไรเมื่อเห็นมัน และกับดักหนึ่งข้อ เช่น '`@Transactional` บอกว่า method เป็น transaction เดียว Spring ครอบ bean ด้วย proxy ที่เปิดและ commit ให้ และการเรียกตัวเองจะข้าม proxy'",
+      )},
+      { summary: [
+        L("Beans: `@Component` / `@Service` / `@Repository` / `@Configuration` + `@Bean`.", "bean: `@Component` / `@Service` / `@Repository` / `@Configuration` + `@Bean`"),
+        L("Choosing beans: `@Qualifier`, `@Primary`, `@Profile`; config: `@Value`, `@ConfigurationProperties`.", "เลือก bean: `@Qualifier`, `@Primary`, `@Profile` และ config: `@Value`, `@ConfigurationProperties`"),
+        L("Web: `@RestController`, `@GetMapping`…, `@PathVariable` / `@RequestParam` / `@RequestBody`, `@Valid`.", "web: `@RestController`, `@GetMapping`…, `@PathVariable` / `@RequestParam` / `@RequestBody`, `@Valid`"),
+        L("Proxy-based (`@Transactional`, `@Async`, `@Cacheable`, `@PreAuthorize`) don't apply to self-calls.", "แบบที่อาศัย proxy (`@Transactional`, `@Async`, `@Cacheable`, `@PreAuthorize`) ไม่มีผลกับการเรียกตัวเอง"),
       ]},
     ],
   },
@@ -330,6 +641,117 @@ public class ApiErrors {
     ],
   },
   {
+    title: L("Connecting to a database", "การเชื่อมต่อ database"),
+    blocks: [
+      { p: L(
+        "Before JPA can do anything, the app needs a working connection: a driver, a URL, credentials, a connection pool and a schema. Spring Boot sets most of this up from a few properties. This lesson goes from an empty project to a running PostgreSQL connection with versioned migrations.",
+        "ก่อนที่ JPA จะทำอะไรได้ แอปต้องมี connection ที่ใช้งานได้: driver, URL, credential, connection pool และ schema Spring Boot ตั้งค่าส่วนใหญ่ให้จาก property ไม่กี่ตัว บทนี้ไปจากโปรเจกต์ว่างเปล่าจนถึง connection ของ PostgreSQL ที่ทำงานได้ พร้อม migration ที่มี version",
+      )},
+      { h: L("1. Add the dependencies", "1. เพิ่ม dependency") },
+      { p: L(
+        "You need the JPA starter and the **JDBC driver** for your database. The driver is what actually speaks the database's network protocol.",
+        "ต้องมี JPA starter และ **JDBC driver** ของ database ที่ใช้ driver คือตัวที่คุย protocol เครือข่ายของ database จริงๆ",
+      )},
+      { code: `<!-- pom.xml -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.postgresql</groupId>
+  <artifactId>postgresql</artifactId>
+  <scope>runtime</scope>
+</dependency>
+<dependency>
+  <groupId>org.flywaydb</groupId>
+  <artifactId>flyway-database-postgresql</artifactId>
+</dependency>`, lang: "text" },
+      { h: L("2. Run a database locally", "2. รัน database บนเครื่อง") },
+      { p: L(
+        "The easiest way is Docker. Spring Boot 3.1+ can even start it for you: add `spring-boot-docker-compose` and a `compose.yaml`, and Boot runs `docker compose up` and fills in the connection details automatically.",
+        "วิธีที่ง่ายที่สุดคือ Docker และ Spring Boot 3.1+ เปิดให้เราได้ด้วย: เพิ่ม `spring-boot-docker-compose` และไฟล์ `compose.yaml` แล้ว Boot จะรัน `docker compose up` และกรอกข้อมูล connection ให้อัตโนมัติ",
+      )},
+      { code: `# compose.yaml
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"`, lang: "yaml" },
+      { h: L("3. Configure the connection", "3. ตั้งค่า connection") },
+      { p: L(
+        "The JDBC URL has the shape `jdbc:<db>://<host>:<port>/<database>`. Never commit real passwords: read them from environment variables with `${DB_PASSWORD}`. Spring Boot uses **HikariCP** as the connection pool: it keeps a few connections open and lends them to requests, because opening a new connection for every query is slow.",
+        "JDBC URL มีรูปแบบ `jdbc:<db>://<host>:<port>/<database>` ห้าม commit รหัสผ่านจริง ให้อ่านจาก environment variable ด้วย `${DB_PASSWORD}` Spring Boot ใช้ **HikariCP** เป็น connection pool: มันเปิด connection ค้างไว้จำนวนหนึ่งแล้วให้ request ยืมใช้ เพราะการเปิด connection ใหม่ทุก query นั้นช้า",
+      )},
+      { code: `spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shop
+    username: \${DB_USER:app}
+    password: \${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10        # more is not faster; the DB has limits too
+  jpa:
+    hibernate:
+      ddl-auto: validate           # check entities match tables; never 'update' in prod
+    open-in-view: false            # don't keep the DB session open during JSON rendering
+    show-sql: true                 # handy in dev only`, lang: "yaml" },
+      { h: L("4. Manage the schema with migrations", "4. จัดการ schema ด้วย migration") },
+      { p: L(
+        "`ddl-auto: create` or `update` lets Hibernate change tables for you. It's fine for a toy project but dangerous in production: it can't rename columns, and it never deletes them. Instead, use **Flyway**: write numbered SQL files, and Flyway runs each new one exactly once at startup, recording what it ran in a `flyway_schema_history` table. Every environment ends up with the same schema.",
+        "`ddl-auto: create` หรือ `update` ให้ Hibernate แก้ตารางให้เรา ใช้ได้กับโปรเจกต์เล่นๆ แต่อันตรายใน production: มันเปลี่ยนชื่อคอลัมน์ไม่ได้ และไม่เคยลบคอลัมน์ ให้ใช้ **Flyway** แทน: เขียนไฟล์ SQL ที่มีเลขลำดับ แล้ว Flyway รันไฟล์ใหม่แต่ละไฟล์ครั้งเดียวตอน startup และบันทึกว่ารันอะไรไปแล้วในตาราง `flyway_schema_history` ทุก environment จึงได้ schema เดียวกัน",
+      )},
+      { code: `-- src/main/resources/db/migration/V1__create_users.sql
+CREATE TABLE users (
+  id         BIGSERIAL PRIMARY KEY,
+  email      TEXT NOT NULL UNIQUE,
+  password   TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- V2__add_user_role.sql
+ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'USER';`, lang: "sql" },
+      { warn: L(
+        "Never edit a migration that has already run anywhere. Flyway stores a checksum and refuses to start if an old file changed. Fix mistakes with a new `V3__...` file.",
+        "ห้ามแก้ migration ที่เคยรันไปแล้วที่ไหนก็ตาม Flyway เก็บ checksum ไว้และจะไม่ยอม start ถ้าไฟล์เก่าเปลี่ยน ให้แก้ด้วยไฟล์ใหม่ `V3__...`",
+      )},
+      { h: L("5. Talk to it: JPA or plain SQL", "5. คุยกับมัน: JPA หรือ SQL ตรงๆ") },
+      { p: L(
+        "With the connection in place you can use Spring Data JPA (next lesson). For simple or performance-critical queries, **JdbcClient** (Spring 6.1+) runs plain SQL with named parameters and maps rows to records. It uses the same DataSource and the same `@Transactional`.",
+        "เมื่อมี connection แล้วก็ใช้ Spring Data JPA ได้ (บทถัดไป) ส่วน query ง่ายๆ หรือที่ต้องการ performance **JdbcClient** (Spring 6.1+) รัน SQL ธรรมดาพร้อม named parameter และแปลงแถวเป็น record ให้ ใช้ DataSource เดียวกันและ `@Transactional` เดียวกัน",
+      )},
+      { code: `@Repository
+public class UserQueries {
+  private final JdbcClient jdbc;
+  public UserQueries(JdbcClient jdbc) { this.jdbc = jdbc; }
+
+  public Optional<UserRow> byEmail(String email) {
+    return jdbc.sql("SELECT id, email, role FROM users WHERE email = :email")
+               .param("email", email)          // bound safely: no SQL injection
+               .query(UserRow.class)
+               .optional();
+  }
+}
+
+record UserRow(Long id, String email, String role) {}` },
+      { h: L("When it doesn't connect", "เมื่อเชื่อมต่อไม่ได้") },
+      { list: [
+        L("**Connection refused:** the database isn't running, or the host/port is wrong (inside Docker, `localhost` means the container itself; use the service name).", "**Connection refused:** database ไม่ได้รัน หรือ host/port ผิด (ใน Docker `localhost` หมายถึง container ตัวเอง ให้ใช้ชื่อ service)"),
+        L("**Password authentication failed:** wrong credentials, or the env variable wasn't set.", "**Password authentication failed:** credential ผิด หรือไม่ได้ตั้ง env variable"),
+        L("**Failed to determine a suitable driver class:** the driver dependency is missing or the URL is empty.", "**Failed to determine a suitable driver class:** ไม่มี dependency ของ driver หรือ URL ว่าง"),
+        L("**Schema validation: missing table:** a migration didn't run, or the entity's `@Table` name doesn't match.", "**Schema validation: missing table:** migration ไม่ได้รัน หรือชื่อ `@Table` ของ entity ไม่ตรง"),
+      ]},
+      { summary: [
+        L("Starter + JDBC driver + `spring.datasource.*` = a pooled connection (HikariCP).", "starter + JDBC driver + `spring.datasource.*` = connection ที่มี pool (HikariCP)"),
+        L("Secrets come from env variables: `${DB_PASSWORD}`.", "ข้อมูลลับมาจาก env variable: `${DB_PASSWORD}`"),
+        L("Flyway migrations own the schema; `ddl-auto: validate` just checks it.", "migration ของ Flyway เป็นเจ้าของ schema ส่วน `ddl-auto: validate` แค่ตรวจ"),
+        L("`JdbcClient` for plain SQL with bound parameters, JPA for entity work.", "ใช้ `JdbcClient` กับ SQL ธรรมดาที่ bind parameter และใช้ JPA กับงานที่เป็น entity"),
+      ]},
+    ],
+  },
+  {
     title: L("Spring Data JPA", "Spring Data JPA"),
     blocks: [
       { p: L(
@@ -424,6 +846,211 @@ class UserControllerTest {
         L("Repository method names become queries; use `@Query` for complex ones.", "ชื่อ method ของ repository กลายเป็น query ถ้าซับซ้อนให้ใช้ `@Query`"),
         L("Fix N+1 with `join fetch` or `@EntityGraph`.", "แก้ N+1 ด้วย `join fetch` หรือ `@EntityGraph`"),
         L("`@Transactional` rolls back on runtime exceptions and doesn't apply to calls within the same class.", "`@Transactional` rollback เมื่อเกิด runtime exception และไม่มีผลกับการเรียกภายใน class เดียวกัน"),
+      ]},
+    ],
+  },
+  {
+    title: L("Authentication with Spring Security", "Authentication ด้วย Spring Security"),
+    blocks: [
+      { p: L(
+        "**Authentication** asks 'who are you?' (logging in). **Authorization** asks 'are you allowed to do this?' (roles and permissions). Spring Security handles both with a chain of **filters** that runs before any controller. This lesson explains how that chain works, then builds a common setup for a REST API: hashed passwords, a login endpoint that returns a JWT, and role checks.",
+        "**Authentication** ถามว่า 'คุณเป็นใคร?' (การ login) ส่วน **Authorization** ถามว่า 'คุณมีสิทธิ์ทำสิ่งนี้ไหม?' (role และ permission) Spring Security จัดการทั้งสองอย่างด้วย **filter** ที่ต่อกันเป็นสายและทำงานก่อน controller ทุกตัว บทนี้อธิบายว่าสายนั้นทำงานอย่างไร แล้วสร้างการตั้งค่าที่ใช้บ่อยสำหรับ REST API: เก็บรหัสผ่านแบบ hash, endpoint สำหรับ login ที่คืน JWT และการตรวจ role",
+      )},
+      { h: L("What happens when you add the starter", "เกิดอะไรขึ้นเมื่อเพิ่ม starter") },
+      { p: L(
+        "Adding `spring-boot-starter-security` locks **every** endpoint immediately. Boot creates a default user called `user` and prints a random password in the log. That's a safe default, not a real setup: you replace it by defining your own `SecurityFilterChain` bean.",
+        "การเพิ่ม `spring-boot-starter-security` จะล็อก **ทุก** endpoint ทันที Boot สร้างผู้ใช้เริ่มต้นชื่อ `user` และพิมพ์รหัสผ่านสุ่มไว้ใน log เป็นค่าเริ่มต้นที่ปลอดภัย ไม่ใช่การตั้งค่าจริง ให้แทนที่ด้วยการสร้าง bean `SecurityFilterChain` เอง",
+      )},
+      { h: L("The flow of a secured request", "เส้นทางของ request ที่ถูกป้องกัน") },
+      { list: [
+        L("A filter reads the credentials (a session cookie, a Basic header, or a `Bearer` token).", "filter อ่าน credential (session cookie, Basic header หรือ token แบบ `Bearer`)"),
+        L("It checks them, for example by loading the user through a `UserDetailsService` and comparing the password hash, or by verifying the JWT signature.", "ตรวจมัน เช่นโหลดผู้ใช้ผ่าน `UserDetailsService` แล้วเทียบ hash ของรหัสผ่าน หรือตรวจลายเซ็นของ JWT"),
+        L("On success it stores an `Authentication` (the user and their roles) in the **SecurityContext** for this request.", "ถ้าสำเร็จจะเก็บ `Authentication` (ผู้ใช้และ role ของเขา) ไว้ใน **SecurityContext** ของ request นี้"),
+        L("Authorization rules then decide: allowed → the controller runs; not logged in → `401`; logged in but not allowed → `403`.", "แล้วกฎ authorization ตัดสิน: อนุญาต → controller ทำงาน, ยังไม่ login → `401`, login แล้วแต่ไม่มีสิทธิ์ → `403`"),
+      ]},
+      { h: L("Storing passwords", "การเก็บรหัสผ่าน") },
+      { p: L(
+        "Never store passwords as plain text or with a fast hash like SHA-256. Use a slow, salted algorithm. `BCryptPasswordEncoder` does this: `encode` when the user registers, `matches` when they log in. The same password produces a different hash each time because of the random salt, so you can't compare hashes with `equals`.",
+        "ห้ามเก็บรหัสผ่านเป็นข้อความธรรมดาหรือ hash ที่เร็วอย่าง SHA-256 ให้ใช้ algorithm ที่ช้าและมี salt `BCryptPasswordEncoder` ทำแบบนั้น: `encode` ตอนผู้ใช้สมัคร และ `matches` ตอน login รหัสผ่านเดิมให้ hash ต่างกันทุกครั้งเพราะ salt สุ่ม จึงเทียบ hash ด้วย `equals` ไม่ได้",
+      )},
+      { h: L("Configuring the filter chain", "ตั้งค่า filter chain") },
+      { p: L(
+        "For a stateless REST API that uses tokens: turn off CSRF (it protects cookie-based sessions, which we're not using), make sessions stateless, list which paths are public, and plug in JWT verification with the OAuth2 resource-server support.",
+        "สำหรับ REST API แบบ stateless ที่ใช้ token: ปิด CSRF (มันป้องกัน session ที่ใช้ cookie ซึ่งเราไม่ได้ใช้), ตั้ง session เป็น stateless, ระบุว่า path ไหนเปิดสาธารณะ และเสียบการตรวจ JWT ด้วย OAuth2 resource-server",
+      )},
+      { code: `@Configuration
+@EnableMethodSecurity                       // enables @PreAuthorize
+public class SecurityConfig {
+
+  @Bean
+  SecurityFilterChain api(HttpSecurity http) throws Exception {
+    return http
+        .csrf(csrf -> csrf.disable())
+        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/api/auth/**", "/actuator/health").permitAll()
+            .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))   // verify Bearer JWTs
+        .build();
+  }
+
+  @Bean
+  PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
+}` },
+      { warn: L(
+        "Rules are checked **top to bottom, first match wins**. Put specific paths before `anyRequest()`; a broad rule placed first hides everything after it.",
+        "กฎถูกตรวจ **จากบนลงล่าง ตัวแรกที่ตรงชนะ** ให้วาง path ที่เจาะจงไว้ก่อน `anyRequest()` ถ้าวางกฎกว้างๆ ไว้ก่อนจะบังทุกอย่างที่ตามมา",
+      )},
+      { h: L("A login endpoint that issues a JWT", "endpoint สำหรับ login ที่ออก JWT") },
+      { p: L(
+        "The login endpoint checks the email and password, then signs a **JWT**: a token containing claims such as the user id (`sub`), roles and an expiry, signed with a server secret so it can't be forged. The client sends it back as `Authorization: Bearer <token>` on every request, and the server verifies the signature without a database lookup.",
+        "endpoint สำหรับ login ตรวจอีเมลและรหัสผ่าน แล้วเซ็น **JWT**: token ที่มี claim อย่าง id ของผู้ใช้ (`sub`), role และเวลาหมดอายุ เซ็นด้วย secret ของ server จึงปลอมไม่ได้ client ส่งมันกลับมาเป็น `Authorization: Bearer <token>` ในทุก request และ server ตรวจลายเซ็นได้โดยไม่ต้องค้น database",
+      )},
+      { code: `@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+  private final UserRepository users;
+  private final PasswordEncoder encoder;
+  private final JwtEncoder jwt;
+  // constructor omitted
+
+  @PostMapping("/login")
+  public Map<String, String> login(@Valid @RequestBody LoginRequest req) {
+    User u = users.findByEmail(req.email())
+        .filter(x -> encoder.matches(req.password(), x.getPassword()))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+
+    var claims = JwtClaimsSet.builder()
+        .subject(u.getId().toString())
+        .claim("scope", u.getRole())               // becomes authority SCOPE_<role>
+        .expiresAt(Instant.now().plus(Duration.ofHours(1)))
+        .build();
+    return Map.of("token", jwt.encode(JwtEncoderParameters.from(claims)).getTokenValue());
+  }
+}` },
+      { tip: L(
+        "Give the same error for 'no such email' and 'wrong password'. Different messages let attackers discover which emails have accounts.",
+        "ให้ error เดียวกันทั้งกรณี 'ไม่มีอีเมลนี้' และ 'รหัสผ่านผิด' ถ้าข้อความต่างกัน ผู้โจมตีจะรู้ได้ว่าอีเมลไหนมีบัญชี",
+      )},
+      { h: L("Reading the current user and checking roles", "อ่านผู้ใช้ปัจจุบันและตรวจ role") },
+      { code: `@GetMapping("/me")
+public UserDto me(@AuthenticationPrincipal Jwt token) {
+  return service.find(Long.valueOf(token.getSubject()));
+}
+
+@PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+@DeleteMapping("/{id}")
+public void delete(@PathVariable Long id) { service.delete(id); }` },
+      { h: L("Sessions or JWT?", "Session หรือ JWT?") },
+      { list: [
+        L("**Session cookie:** the server stores who's logged in; logout is instant; needs CSRF protection. Great for a server-rendered site or a single backend.", "**Session cookie:** server เก็บว่าใคร login อยู่ logout มีผลทันที ต้องป้องกัน CSRF เหมาะกับเว็บที่ render ฝั่ง server หรือ backend ตัวเดียว"),
+        L("**JWT:** stateless and easy to verify across many services; but you can't revoke one before it expires, so keep expiry short and use refresh tokens.", "**JWT:** stateless และตรวจได้ง่ายข้ามหลาย service แต่ยกเลิกก่อนหมดอายุไม่ได้ จึงควรให้อายุสั้นและใช้ refresh token"),
+        L("**OAuth2 / OpenID Connect login** ('Sign in with Google'): use `spring-boot-starter-oauth2-client` or an identity provider such as Keycloak instead of writing login yourself.", "**OAuth2 / OpenID Connect login** ('Sign in with Google'): ใช้ `spring-boot-starter-oauth2-client` หรือ identity provider อย่าง Keycloak แทนการเขียน login เอง"),
+      ]},
+      { summary: [
+        L("Authentication = who you are (401); authorization = what you may do (403).", "authentication = คุณเป็นใคร (401) ส่วน authorization = คุณทำอะไรได้ (403)"),
+        L("Security is a filter chain before controllers; configure it with a `SecurityFilterChain` bean.", "security คือสายของ filter ก่อน controller ตั้งค่าด้วย bean `SecurityFilterChain`"),
+        L("Hash passwords with BCrypt; compare with `matches`, never `equals`.", "hash รหัสผ่านด้วย BCrypt เทียบด้วย `matches` ห้ามใช้ `equals`"),
+        L("Stateless API: disable CSRF, issue short-lived JWTs, check roles with rules or `@PreAuthorize`.", "API แบบ stateless: ปิด CSRF ออก JWT อายุสั้น และตรวจ role ด้วยกฎหรือ `@PreAuthorize`"),
+      ]},
+    ],
+  },
+  {
+    title: L("Popular libraries & calling other APIs", "Library ยอดนิยม และการเรียก API อื่น"),
+    blocks: [
+      { p: L(
+        "Real Spring Boot projects use the same handful of libraries again and again. Knowing what each one is for, and being able to name them, makes you look experienced in interviews and saves you from writing boilerplate. This lesson also covers calling another service's REST API, which almost every backend does.",
+        "โปรเจกต์ Spring Boot จริงใช้ library ชุดเดิมซ้ำแล้วซ้ำอีก การรู้ว่าแต่ละตัวมีไว้ทำอะไรและเรียกชื่อได้ ทำให้ดูมีประสบการณ์ตอนสัมภาษณ์และไม่ต้องเขียนโค้ดซ้ำซาก บทนี้ยังสอนการเรียก REST API ของ service อื่น ซึ่ง backend เกือบทุกตัวต้องทำ",
+      )},
+      { h: L("Calling other APIs with RestClient", "เรียก API อื่นด้วย RestClient") },
+      { p: L(
+        "`RestClient` (Spring 6.1+) is the modern, fluent HTTP client and replaces the old `RestTemplate`. Build one as a bean with the base URL, then chain the request. Jackson converts the JSON response into your record. Use `WebClient` only if your app is reactive.",
+        "`RestClient` (Spring 6.1+) คือ HTTP client สมัยใหม่แบบต่อ method เป็นสาย และมาแทน `RestTemplate` แบบเก่า สร้างเป็น bean พร้อม base URL แล้วต่อ request เป็นสาย Jackson จะแปลง JSON response เป็น record ให้ ใช้ `WebClient` เฉพาะเมื่อแอปเป็นแบบ reactive",
+      )},
+      { code: `@Bean
+RestClient payments(RestClient.Builder builder, @Value("\${payments.url}") String url) {
+  return builder.baseUrl(url).build();
+}
+
+// in a service
+Charge charge = payments.post()
+    .uri("/charges")
+    .header("Idempotency-Key", orderId)
+    .body(new ChargeRequest(orderId, amount))
+    .retrieve()
+    .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+      throw new PaymentRejected(res.getStatusCode());
+    })
+    .body(Charge.class);` },
+      { warn: L(
+        "Always set connect and read **timeouts** on HTTP clients. Without them, one slow downstream service ties up your threads until the whole app stops responding.",
+        "ตั้ง **timeout** ของการเชื่อมต่อและการอ่านให้ HTTP client เสมอ ถ้าไม่ตั้ง service ปลายทางที่ช้าตัวเดียวจะยึด thread ไว้จนทั้งแอปไม่ตอบสนอง",
+      )},
+      { h: L("Less boilerplate", "ลดโค้ดซ้ำซาก") },
+      { list: [
+        L("**Lombok:** annotations that generate code at compile time. `@Getter` / `@Setter`, `@RequiredArgsConstructor` (a constructor for all `final` fields: perfect for injection), `@Builder`, `@Slf4j` (a `log` field). Avoid `@Data` on JPA entities: its `equals`/`hashCode` touch lazy relations.", "**Lombok:** annotation ที่สร้างโค้ดให้ตอน compile `@Getter` / `@Setter`, `@RequiredArgsConstructor` (constructor สำหรับทุก field ที่เป็น `final` เหมาะกับการ inject), `@Builder`, `@Slf4j` (field ชื่อ `log`) เลี่ยง `@Data` บน JPA entity เพราะ `equals`/`hashCode` ของมันแตะ relation แบบ lazy"),
+        L("**MapStruct:** generates entity ↔ DTO mapping code from an interface, so you don't hand-write `dto.setName(entity.getName())` for every field.", "**MapStruct:** สร้างโค้ดแปลง entity ↔ DTO จาก interface ไม่ต้องเขียน `dto.setName(entity.getName())` เองทุก field"),
+      ]},
+      { code: `@Service
+@RequiredArgsConstructor          // Lombok writes the constructor
+@Slf4j                            // Lombok adds: private static final Logger log
+public class OrderService {
+  private final OrderRepository repo;
+  private final OrderMapper mapper;
+
+  public OrderDto find(Long id) {
+    log.info("loading order {}", id);
+    return mapper.toDto(repo.findById(id).orElseThrow());
+  }
+}
+
+@Mapper(componentModel = "spring")   // MapStruct generates the implementation
+public interface OrderMapper {
+  OrderDto toDto(Order order);
+}` },
+      { h: L("Data", "Data") },
+      { list: [
+        L("**Flyway** or **Liquibase:** versioned database migrations.", "**Flyway** หรือ **Liquibase:** migration ของ database ที่มี version"),
+        L("**HikariCP:** the default connection pool (already included).", "**HikariCP:** connection pool เริ่มต้น (มีมาให้แล้ว)"),
+        L("**Spring Data Redis** + `@Cacheable`: caching and fast key-value storage.", "**Spring Data Redis** + `@Cacheable`: cache และที่เก็บ key-value ที่เร็ว"),
+        L("**Spring Data MongoDB**, **Spring for Apache Kafka**, **Spring AMQP** (RabbitMQ): other stores and messaging.", "**Spring Data MongoDB**, **Spring for Apache Kafka**, **Spring AMQP** (RabbitMQ): ที่เก็บข้อมูลแบบอื่นและการส่ง message"),
+      ]},
+      { h: L("API and operations", "API และการดูแลระบบ") },
+      { list: [
+        L("**springdoc-openapi:** generates an OpenAPI spec and a Swagger UI at `/swagger-ui.html` from your controllers.", "**springdoc-openapi:** สร้าง OpenAPI spec และ Swagger UI ที่ `/swagger-ui.html` จาก controller ของเรา"),
+        L("**Jackson:** JSON conversion (included with the web starter); `@JsonIgnore`, `@JsonProperty` tweak the output.", "**Jackson:** แปลง JSON (มากับ web starter) ใช้ `@JsonIgnore`, `@JsonProperty` ปรับผลลัพธ์"),
+        L("**Actuator:** `/actuator/health`, metrics and info endpoints for monitoring and Kubernetes probes.", "**Actuator:** endpoint `/actuator/health`, metric และ info สำหรับ monitoring และ probe ของ Kubernetes"),
+        L("**Micrometer:** metrics in Prometheus format; tracing with OpenTelemetry.", "**Micrometer:** metric ในรูปแบบ Prometheus และ tracing ด้วย OpenTelemetry"),
+        L("**Resilience4j:** retries, circuit breakers and rate limiters around calls to other services.", "**Resilience4j:** retry, circuit breaker และ rate limiter รอบการเรียก service อื่น"),
+      ]},
+      { h: L("Testing", "การทดสอบ") },
+      { list: [
+        L("**JUnit 5**, **Mockito**, **AssertJ:** the standard trio (all in `spring-boot-starter-test`).", "**JUnit 5**, **Mockito**, **AssertJ:** สามตัวมาตรฐาน (อยู่ใน `spring-boot-starter-test` ทั้งหมด)"),
+        L("**Testcontainers:** start a real PostgreSQL (or Kafka, Redis) in Docker for integration tests, instead of an in-memory H2 that behaves differently.", "**Testcontainers:** เปิด PostgreSQL (หรือ Kafka, Redis) ตัวจริงใน Docker สำหรับ integration test แทน H2 ในหน่วยความจำที่ทำงานต่างออกไป"),
+        L("**WireMock:** fake an external HTTP API in tests.", "**WireMock:** จำลอง HTTP API ภายนอกในเทสต์"),
+      ]},
+      { code: `@SpringBootTest
+@Testcontainers
+class OrderFlowTest {
+  @Container
+  @ServiceConnection                  // Boot reads the container's URL and credentials
+  static PostgreSQLContainer<?> db = new PostgreSQLContainer<>("postgres:17");
+
+  @Autowired OrderService service;
+
+  @Test
+  void createsAnOrder() {
+    assertThat(service.create(sampleOrder()).id()).isNotNull();
+  }
+}` },
+      { summary: [
+        L("`RestClient` for outgoing HTTP calls; always set timeouts.", "ใช้ `RestClient` เรียก HTTP ออกไปข้างนอก และตั้ง timeout เสมอ"),
+        L("Lombok (`@RequiredArgsConstructor`, `@Slf4j`) and MapStruct remove boilerplate.", "Lombok (`@RequiredArgsConstructor`, `@Slf4j`) และ MapStruct ลดโค้ดซ้ำซาก"),
+        L("Flyway, springdoc-openapi, Actuator and Resilience4j appear in most production services.", "Flyway, springdoc-openapi, Actuator และ Resilience4j อยู่ใน service production ส่วนใหญ่"),
+        L("Test with JUnit 5 + Mockito + AssertJ, and Testcontainers for a real database.", "ทดสอบด้วย JUnit 5 + Mockito + AssertJ และ Testcontainers สำหรับ database จริง"),
       ]},
     ],
   },

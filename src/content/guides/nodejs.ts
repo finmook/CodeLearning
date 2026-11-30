@@ -2,6 +2,246 @@ import { L, type Lesson } from "../types";
 
 export const lessons: Lesson[] = [
   {
+    title: L("JavaScript data types", "Data type ของ JavaScript"),
+    blocks: [
+      { p: L(
+        "Node.js runs JavaScript, so everything starts with JavaScript's types. There are only a few, values can change type at runtime, and the language converts between types silently in places you might not expect. Knowing the rules prevents a whole class of bugs and answers several classic interview questions.",
+        "Node.js รัน JavaScript ทุกอย่างจึงเริ่มจาก type ของ JavaScript ซึ่งมีไม่กี่ตัว ค่าเปลี่ยน type ได้ตอน runtime และภาษาแปลง type ให้เงียบๆ ในจุดที่อาจไม่คาดคิด การรู้กฎพวกนี้ป้องกันบั๊กได้ทั้งกลุ่ม และตอบคำถามสัมภาษณ์คลาสสิกได้หลายข้อ",
+      )},
+      { h: L("The seven primitives and objects", "Primitive เจ็ดตัวและ object") },
+      { p: L(
+        "**Primitives** are simple, immutable values: `string`, `number`, `boolean`, `undefined`, `null`, `bigint` and `symbol`. Everything else is an **object**: plain objects, arrays, functions, dates, maps. Primitives are copied by value; objects are shared by reference, so changing an object through one variable changes it for every variable pointing at it.",
+        "**primitive** คือค่าเรียบง่ายที่แก้ไขไม่ได้: `string`, `number`, `boolean`, `undefined`, `null`, `bigint` และ `symbol` ที่เหลือทั้งหมดเป็น **object**: object ธรรมดา, array, function, date, map primitive ถูก copy ตามค่า ส่วน object ถูกแชร์ตาม reference ดังนั้นการแก้ object ผ่านตัวแปรหนึ่งจะเปลี่ยนมันสำหรับทุกตัวแปรที่ชี้ไปที่มัน",
+      )},
+      { code: `let a = 5;
+let b = a;   b++;          // a is still 5: primitives are copied
+
+const u1 = { name: "Ada" };
+const u2 = u1;
+u2.name = "Bob";           // u1.name is now "Bob" too: same object
+
+const copy = { ...u1 };              // shallow copy
+const deep = structuredClone(u1);    // deep copy (Node 17+)`, lang: "js" },
+      { h: L("Checking types", "การตรวจ type") },
+      { p: L(
+        "`typeof` returns a string naming the type, with two famous quirks: `typeof null` is `\"object\"` (a bug kept for compatibility), and arrays are also `\"object\"`. Use `Array.isArray` for arrays and `x === null` for null.",
+        "`typeof` คืน string ที่เป็นชื่อ type และมีความแปลกสองข้อที่มีชื่อเสียง: `typeof null` เป็น `\"object\"` (บั๊กที่เก็บไว้เพื่อความเข้ากันได้) และ array ก็เป็น `\"object\"` เช่นกัน ใช้ `Array.isArray` กับ array และ `x === null` กับ null",
+      )},
+      { code: `typeof "hi"        // "string"
+typeof 42          // "number"   (integers and decimals share one type)
+typeof 10n         // "bigint"
+typeof undefined   // "undefined"
+typeof null        // "object"   ← the quirk
+typeof [1, 2]      // "object"   → use Array.isArray([1, 2])
+typeof (() => 1)   // "function"`, lang: "js" },
+      { h: L("Numbers", "ตัวเลข") },
+      { p: L(
+        "There is one `number` type: a 64-bit float. Integers are exact up to `Number.MAX_SAFE_INTEGER` (about 9 × 10¹⁵); beyond that use `bigint`. Decimal fractions are approximate, so never compare money with `===` after arithmetic; store cents as integers instead. Dividing by zero gives `Infinity`, and invalid maths gives `NaN`, which is not equal even to itself.",
+        "มี type `number` ตัวเดียว คือ float 64 bit จำนวนเต็มแม่นยำถึง `Number.MAX_SAFE_INTEGER` (ประมาณ 9 × 10¹⁵) เกินกว่านั้นให้ใช้ `bigint` ทศนิยมเป็นค่าประมาณ จึงห้ามเทียบเงินด้วย `===` หลังคำนวณ ให้เก็บเป็นสตางค์แบบจำนวนเต็มแทน หารด้วยศูนย์ได้ `Infinity` และการคำนวณที่ไม่ถูกต้องได้ `NaN` ซึ่งไม่เท่ากับแม้แต่ตัวเอง",
+      )},
+      { code: `0.1 + 0.2 === 0.3          // false (0.30000000000000004)
+Number("42")               // 42
+Number("42px")             // NaN
+parseInt("42px", 10)       // 42
+Number.isNaN(NaN)          // true   (NaN === NaN is false)
+Math.floor(7 / 2)          // 3      (no integer division operator)`, lang: "js" },
+      { h: L("== versus ===", "== กับ ===") },
+      { p: L(
+        "`==` converts types before comparing, with rules few people remember: `\"\" == 0` is true and `\"0\" == false` is true. `===` compares without conversion. Always use `===`. The one accepted exception is `x == null`, which is true for both `null` and `undefined`.",
+        "`==` แปลง type ก่อนเปรียบเทียบด้วยกฎที่น้อยคนจำได้: `\"\" == 0` เป็น true และ `\"0\" == false` เป็น true ส่วน `===` เปรียบเทียบโดยไม่แปลง ให้ใช้ `===` เสมอ ข้อยกเว้นเดียวที่ยอมรับกันคือ `x == null` ซึ่งเป็น true ทั้งกับ `null` และ `undefined`",
+      )},
+      { h: L("Truthy and falsy", "Truthy และ falsy") },
+      { p: L(
+        "In an `if`, any value is converted to a boolean. Exactly these are **falsy**: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` and `NaN`. Everything else is truthy, including `\"0\"`, `[]` and `{}`. This causes bugs when `0` or an empty string is a valid value, which is why `??` exists.",
+        "ใน `if` ค่าใดๆ จะถูกแปลงเป็น boolean ค่าที่เป็น **falsy** มีแค่: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` และ `NaN` ที่เหลือเป็น truthy ทั้งหมด รวมถึง `\"0\"`, `[]` และ `{}` เรื่องนี้ทำให้เกิดบั๊กเมื่อ `0` หรือ string ว่างเป็นค่าที่ถูกต้อง นี่คือเหตุผลที่มี `??`",
+      )},
+      { code: `const port = Number(process.env.PORT) || 3000;   // fine: 0 isn't a valid port
+const qty = input.qty ?? 1;                       // keeps 0; only null/undefined fall back
+const city = user?.address?.city;                 // undefined instead of a crash`, lang: "js" },
+      { h: L("null and undefined", "null และ undefined") },
+      { p: L(
+        "`undefined` means 'never set': a missing property, a function with no `return`, an argument that wasn't passed. `null` means 'deliberately empty', and you set it yourself. JSON has `null` but no `undefined`; `JSON.stringify` drops properties whose value is `undefined`.",
+        "`undefined` แปลว่า 'ไม่เคยถูกตั้งค่า': property ที่ไม่มี, function ที่ไม่มี `return`, argument ที่ไม่ได้ส่ง ส่วน `null` แปลว่า 'ตั้งใจให้ว่าง' และเราเป็นคนตั้งเอง JSON มี `null` แต่ไม่มี `undefined` และ `JSON.stringify` จะตัด property ที่มีค่าเป็น `undefined` ทิ้ง",
+      )},
+      { summary: [
+        L("7 primitives (copied by value) + objects (shared by reference).", "primitive 7 ตัว (copy ตามค่า) + object (แชร์ตาม reference)"),
+        L("`typeof null === \"object\"`; use `Array.isArray` for arrays.", "`typeof null === \"object\"` และใช้ `Array.isArray` กับ array"),
+        L("One float `number` type: `0.1 + 0.2 !== 0.3`; use `bigint` for huge integers.", "มี `number` แบบ float ตัวเดียว: `0.1 + 0.2 !== 0.3` และใช้ `bigint` กับจำนวนเต็มขนาดใหญ่"),
+        L("Always `===`. Use `??` when `0` or `\"\"` are valid values, `?.` for optional chains.", "ใช้ `===` เสมอ ใช้ `??` เมื่อ `0` หรือ `\"\"` เป็นค่าที่ถูกต้อง และ `?.` กับสายที่อาจไม่มีค่า"),
+      ]},
+    ],
+  },
+  {
+    title: L("Data structures: arrays, objects, Map & Set", "Data structure: array, object, Map และ Set"),
+    blocks: [
+      { p: L(
+        "JavaScript gives you four built-in containers, and choosing the right one matters for both readability and speed. Arrays hold ordered lists, objects hold records with known fields, `Map` holds key-value lookups, and `Set` holds unique values. This lesson shows the operations you'll use daily, plus JSON, the format every Node API speaks.",
+        "JavaScript มี container ในตัว 4 แบบ และการเลือกให้ถูกมีผลทั้งความอ่านง่ายและความเร็ว array เก็บรายการที่มีลำดับ object เก็บ record ที่รู้ field ล่วงหน้า `Map` ใช้ค้นหาแบบ key-value และ `Set` เก็บค่าที่ไม่ซ้ำ บทนี้แสดง operation ที่ใช้ทุกวัน รวมถึง JSON ซึ่งเป็นรูปแบบที่ทุก API ของ Node ใช้",
+      )},
+      { h: L("Arrays", "Array") },
+      { p: L(
+        "Arrays grow and shrink as needed. Adding or removing at the **end** (`push`, `pop`) is fast, O(1). Adding or removing at the **start** (`unshift`, `shift`) moves every element, O(n). So use an array as a stack directly, but think twice before using `shift` as a queue in a hot loop.",
+        "array ขยายและหดได้ตามต้องการ การเพิ่มหรือลบที่ **ท้าย** (`push`, `pop`) เร็ว O(1) แต่การเพิ่มหรือลบที่ **ต้น** (`unshift`, `shift`) ต้องเลื่อนทุกสมาชิก O(n) จึงใช้ array เป็น stack ได้ตรงๆ แต่ควรคิดก่อนใช้ `shift` เป็น queue ในลูปที่ทำงานบ่อย",
+      )},
+      { code: `const xs = [3, 1, 2];
+xs.push(4);  xs.pop();             // end: fast
+xs.includes(2);                    // true
+xs.indexOf(9);                     // -1 when missing
+xs.slice(1, 3);                    // copy of part (end exclusive), doesn't change xs
+xs.splice(1, 1);                   // removes 1 item at index 1, changes xs
+xs.at(-1);                         // last element
+
+[...xs].sort((a, b) => a - b);     // numeric sort on a copy
+xs.toSorted((a, b) => a - b);      // same, Node 20+`, lang: "js" },
+      { warn: L(
+        "`sort()` without a comparator sorts as **strings**: `[10, 9, 1].sort()` gives `[1, 10, 9]`. Always pass `(a, b) => a - b` for numbers. `sort` also changes the array in place.",
+        "`sort()` ที่ไม่ส่ง comparator จะเรียงแบบ **string**: `[10, 9, 1].sort()` ได้ `[1, 10, 9]` ให้ส่ง `(a, b) => a - b` เสมอเมื่อเรียงตัวเลข และ `sort` แก้ array เดิมด้วย",
+      )},
+      { h: L("Transforming arrays", "การแปลง array") },
+      { p: L(
+        "Most array work is a chain of `filter` (keep some), `map` (change each), and `reduce` (combine into one value). They return new arrays and leave the original alone.",
+        "งาน array ส่วนใหญ่คือการต่อ `filter` (เก็บบางตัว), `map` (เปลี่ยนแต่ละตัว) และ `reduce` (รวมเป็นค่าเดียว) ทั้งหมดคืน array ใหม่และไม่แตะ array เดิม",
+      )},
+      { code: `const orders = [
+  { id: 1, user: "ada", total: 120 },
+  { id: 2, user: "bob", total: 40 },
+  { id: 3, user: "ada", total: 60 },
+];
+
+orders.filter(o => o.total > 50).map(o => o.id);         // [1, 3]
+orders.reduce((sum, o) => sum + o.total, 0);              // 220
+orders.find(o => o.user === "bob");                       // first match or undefined
+orders.some(o => o.total > 100);                          // true
+Object.groupBy(orders, o => o.user);                      // { ada: [...], bob: [...] } (Node 21+)`, lang: "js" },
+      { h: L("Objects", "Object") },
+      { p: L(
+        "Objects are records: a fixed shape like a user or a config. Destructuring pulls fields out, and the spread operator builds updated copies without changing the original, which is how most Node and React code 'edits' data.",
+        "object คือ record: รูปร่างคงที่ เช่นผู้ใช้หรือ config destructuring ดึง field ออกมา และ spread operator สร้างสำเนาที่อัปเดตโดยไม่แก้ตัวเดิม ซึ่งเป็นวิธีที่โค้ด Node และ React ส่วนใหญ่ใช้ 'แก้' ข้อมูล",
+      )},
+      { code: `const user = { id: 7, name: "Ada", role: "admin" };
+
+const { name, role = "user" } = user;           // destructure with a default
+const updated = { ...user, name: "Ada L." };    // copy with one field changed
+const { role: _, ...publicUser } = user;        // copy without 'role'
+
+Object.keys(user);        // ["id", "name", "role"]
+Object.entries(user);     // [["id", 7], ["name", "Ada"], ...]
+"name" in user;           // true`, lang: "js" },
+      { h: L("Map and Set", "Map และ Set") },
+      { p: L(
+        "Use a `Map` for lookups where keys come from data (user ids, words): any type can be a key, it remembers insertion order, has `.size`, and avoids collisions with built-in object keys like `constructor`. Use a `Set` to remove duplicates or to check membership in O(1).",
+        "ใช้ `Map` กับการค้นหาที่ key มาจากข้อมูล (id ผู้ใช้, คำ): key เป็น type อะไรก็ได้ จำลำดับการใส่ มี `.size` และไม่ชนกับ key ในตัวของ object อย่าง `constructor` ใช้ `Set` เพื่อตัดค่าซ้ำหรือเช็กว่ามีอยู่ไหมใน O(1)",
+      )},
+      { code: `const count = new Map();
+for (const w of words) count.set(w, (count.get(w) ?? 0) + 1);
+count.get("hi");  count.has("hi");  count.delete("hi");  count.size;
+for (const [word, n] of count) console.log(word, n);
+
+const unique = [...new Set([1, 2, 2, 3])];     // [1, 2, 3]
+const seen = new Set();
+if (!seen.has(id)) seen.add(id);`, lang: "js" },
+      { h: L("JSON", "JSON") },
+      { p: L(
+        "JSON is text. `JSON.stringify` turns a value into JSON; `JSON.parse` turns JSON back into a value. Dates become strings and don't come back as `Date` objects; `Map`, `Set`, `undefined` and functions are lost. `JSON.parse` throws on invalid input, so wrap untrusted input in `try`.",
+        "JSON คือข้อความ `JSON.stringify` แปลงค่าเป็น JSON และ `JSON.parse` แปลง JSON กลับเป็นค่า Date กลายเป็น string และไม่กลับมาเป็น object `Date` ส่วน `Map`, `Set`, `undefined` และ function จะหายไป `JSON.parse` throw เมื่อเจอข้อมูลที่ไม่ถูกต้อง จึงควรครอบ input ที่ไม่น่าเชื่อถือด้วย `try`",
+      )},
+      { code: `JSON.stringify({ a: 1, at: new Date(0) });   // '{"a":1,"at":"1970-01-01T00:00:00.000Z"}'
+JSON.stringify(obj, null, 2);                  // pretty-printed
+JSON.stringify(Object.fromEntries(map));       // a Map must be converted first`, lang: "js" },
+      { summary: [
+        L("Array: `push`/`pop` are O(1), `shift`/`unshift` are O(n); sort numbers with `(a, b) => a - b`.", "array: `push`/`pop` เป็น O(1) ส่วน `shift`/`unshift` เป็น O(n) และเรียงตัวเลขด้วย `(a, b) => a - b`"),
+        L("`filter` → `map` → `reduce` return new arrays; `find`, `some`, `includes` search.", "`filter` → `map` → `reduce` คืน array ใหม่ และ `find`, `some`, `includes` ใช้ค้นหา"),
+        L("Objects for records (destructure, spread to copy); `Map` for data-driven keys; `Set` for uniqueness.", "object สำหรับ record (destructure และ spread เพื่อ copy), `Map` สำหรับ key ที่มาจากข้อมูล และ `Set` สำหรับค่าไม่ซ้ำ"),
+        L("JSON loses Dates, Maps, Sets and `undefined`; `JSON.parse` can throw.", "JSON ทำ Date, Map, Set และ `undefined` หาย และ `JSON.parse` throw ได้"),
+      ]},
+    ],
+  },
+  {
+    title: L("Control flow: if, switch & loops", "Control flow: if, switch และลูป"),
+    blocks: [
+      { p: L(
+        "JavaScript has many ways to branch and loop, and some of them behave differently from what their names suggest. This lesson shows which form to use for which job, the classic `for...in` trap, and how loops interact with `await`, which matters a lot in Node.",
+        "JavaScript มีหลายวิธีในการแยกทางและวนลูป และบางแบบทำงานต่างจากที่ชื่อบอก บทนี้แสดงว่าควรใช้แบบไหนกับงานไหน กับดักคลาสสิกของ `for...in` และลูปทำงานร่วมกับ `await` อย่างไร ซึ่งสำคัญมากใน Node",
+      )},
+      { h: L("Branching", "การแยกทาง") },
+      { p: L(
+        "`if` / `else` for general decisions, the ternary for choosing a value, and **early returns** (guard clauses) to avoid deep nesting: handle the error cases first and return, so the main path stays flat.",
+        "ใช้ `if` / `else` กับการตัดสินใจทั่วไป ใช้ ternary เมื่อเลือกค่า และใช้ **early return** (guard clause) เพื่อเลี่ยงการซ้อนลึก: จัดการกรณี error ก่อนแล้ว return เส้นทางหลักจะได้แบนราบ",
+      )},
+      { code: `function shippingFee(order) {
+  if (!order) throw new Error("order required");    // guard clause
+  if (order.total >= 1000) return 0;                // free shipping
+  return order.express ? 100 : 40;                  // ternary
+}`, lang: "js" },
+      { h: L("switch and lookup objects", "switch และ object สำหรับค้นค่า") },
+      { p: L(
+        "`switch` compares with `===` and **falls through** to the next case unless you `break` or `return`. When each case just maps a key to a value, a lookup object is shorter and easier to extend.",
+        "`switch` เปรียบเทียบด้วย `===` และ **ไหลต่อ** ไปยัง case ถัดไปถ้าไม่ `break` หรือ `return` ถ้าแต่ละ case แค่จับคู่ key กับค่า การใช้ object สำหรับค้นค่าจะสั้นกว่าและเพิ่มได้ง่ายกว่า",
+      )},
+      { code: `function statusText(code) {
+  switch (code) {
+    case 200: return "OK";
+    case 404: return "Not found";
+    default:  return "Unknown";
+  }
+}
+
+const STATUS = { 200: "OK", 404: "Not found" };
+const text = STATUS[code] ?? "Unknown";`, lang: "js" },
+      { h: L("Which loop?", "ใช้ลูปไหน?") },
+      { list: [
+        L("`for (let i = 0; i < n; i++)`: when you need the index, or to step differently.", "`for (let i = 0; i < n; i++)`: เมื่อต้องการ index หรือต้องการก้าวแบบอื่น"),
+        L("`for (const x of arr)`: the values of an array, string, Map or Set. Supports `break`, `continue` and `await`.", "`for (const x of arr)`: ค่าของ array, string, Map หรือ Set ใช้ `break`, `continue` และ `await` ได้"),
+        L("`for (const key in obj)`: the **keys** of an object. Don't use it on arrays.", "`for (const key in obj)`: **key** ของ object ห้ามใช้กับ array"),
+        L("`while (cond)`: when you don't know how many rounds (polling, two pointers).", "`while (cond)`: เมื่อไม่รู้ว่ากี่รอบ (polling, two pointers)"),
+        L("`arr.forEach(fn)`: a callback per item. Can't `break`, and ignores `await`.", "`arr.forEach(fn)`: callback ต่อสมาชิกหนึ่งตัว `break` ไม่ได้ และไม่สนใจ `await`"),
+      ]},
+      { code: `for (const [i, name] of names.entries()) console.log(i, name);   // index + value
+for (const [key, value] of Object.entries(config)) console.log(key, value);
+
+let lo = 0, hi = arr.length - 1;
+while (lo < hi) { /* ... */ lo++; hi--; }`, lang: "js" },
+      { warn: L(
+        "`for...in` on an array gives the indexes as **strings** (`\"0\"`, `\"1\"`), and can include inherited properties. Use `for...of` for arrays.",
+        "`for...in` บน array ให้ index เป็น **string** (`\"0\"`, `\"1\"`) และอาจรวม property ที่สืบทอดมาด้วย ให้ใช้ `for...of` กับ array",
+      )},
+      { h: L("Loops and await", "ลูปและ await") },
+      { p: L(
+        "This is the Node-specific part. `await` inside `for...of` runs tasks **one after another**, which is right when order matters or you must limit load. `Promise.all` with `map` runs them **at the same time**, which is much faster for independent work. `forEach` with an async callback is a bug: it starts everything and doesn't wait for any of it.",
+        "นี่คือส่วนที่เฉพาะกับ Node `await` ใน `for...of` รันงาน **ทีละตัวตามลำดับ** ซึ่งถูกต้องเมื่อลำดับสำคัญหรือต้องจำกัดภาระ ส่วน `Promise.all` กับ `map` รันงาน **พร้อมกัน** ซึ่งเร็วกว่ามากสำหรับงานที่ไม่ขึ้นต่อกัน `forEach` กับ async callback เป็นบั๊ก: มันเริ่มทุกอย่างแล้วไม่รอเลยสักตัว",
+      )},
+      { code: `// one at a time
+for (const id of ids) {
+  await sendEmail(id);
+}
+
+// all at once, wait for all
+const users = await Promise.all(ids.map(id => db.user.find(id)));
+
+// BUG: the function returns before any email is sent
+ids.forEach(async id => { await sendEmail(id); });`, lang: "js" },
+      { h: L("Errors", "Error") },
+      { p: L(
+        "`try` / `catch` works with `await`. Throw `Error` objects (not strings), so you get a stack trace. `finally` runs whether or not something threw, which is the place to close files or release locks.",
+        "`try` / `catch` ใช้กับ `await` ได้ ให้ throw object `Error` (ไม่ใช่ string) เพื่อจะได้ stack trace ส่วน `finally` ทำงานไม่ว่าจะ throw หรือไม่ เป็นที่สำหรับปิดไฟล์หรือปล่อย lock",
+      )},
+      { code: `try {
+  const data = await readConfig();
+  return JSON.parse(data);
+} catch (err) {
+  throw new Error("bad config", { cause: err });   // keep the original error
+} finally {
+  console.log("config step done");
+}`, lang: "js" },
+      { summary: [
+        L("Guard clauses and early returns keep code flat.", "guard clause และ early return ทำให้โค้ดแบนราบ"),
+        L("`switch` falls through without `break`/`return`; a lookup object is often cleaner.", "`switch` ไหลต่อถ้าไม่มี `break`/`return` และ object สำหรับค้นค่ามักสะอาดกว่า"),
+        L("`for...of` for values, `for...in` only for object keys, `while` for unknown counts.", "`for...of` สำหรับค่า, `for...in` เฉพาะ key ของ object และ `while` เมื่อไม่รู้จำนวนรอบ"),
+        L("`await` in `for...of` = sequential; `Promise.all(map)` = parallel; never `forEach(async …)`.", "`await` ใน `for...of` = ทีละตัว, `Promise.all(map)` = พร้อมกัน และห้ามใช้ `forEach(async …)`"),
+      ]},
+    ],
+  },
+  {
     title: L("Modules: ESM & CommonJS", "Module: ESM และ CommonJS"),
     blocks: [
       { p: L(
@@ -292,6 +532,273 @@ app.listen(3000, () => console.log("listening on :3000"));`, lang: "js" },
         L("`req.params` for path parts, `req.query` for query strings; `return` after an early response.", "`req.params` สำหรับส่วนของ path, `req.query` สำหรับ query string และ `return` หลังตอบกลับก่อนกำหนด"),
         L("Middleware runs in order and must call `next()`; the 4-argument error handler goes last.", "middleware ทำงานตามลำดับและต้องเรียก `next()` ส่วน error handler 4 argument อยู่ท้ายสุด"),
         L("401 = who are you? 403 = I know you, but no.", "401 = คุณเป็นใคร? 403 = รู้ว่าเป็นใคร แต่ไม่ให้"),
+      ]},
+    ],
+  },
+  {
+    title: L("Connecting to a database", "การเชื่อมต่อ database"),
+    blocks: [
+      { p: L(
+        "An API that forgets everything on restart isn't much use, so the next step after Express is a database. This lesson connects to PostgreSQL with the `pg` driver, shows how to write queries safely, explains connection pools and transactions, and briefly covers MongoDB and ORMs so you can choose.",
+        "API ที่ลืมทุกอย่างเมื่อ restart ไม่ค่อยมีประโยชน์ ขั้นต่อไปหลัง Express จึงเป็น database บทนี้เชื่อมต่อ PostgreSQL ด้วย driver `pg` แสดงวิธีเขียน query อย่างปลอดภัย อธิบาย connection pool และ transaction และพูดถึง MongoDB กับ ORM สั้นๆ เพื่อให้เลือกได้",
+      )},
+      { h: L("Configuration from the environment", "ตั้งค่าจาก environment") },
+      { p: L(
+        "Connection details differ between your laptop and production, and passwords must never be committed. Put them in environment variables. In development, keep them in a `.env` file (listed in `.gitignore`) and load it with Node's built-in `--env-file` flag (Node 20.6+) or the `dotenv` package.",
+        "ข้อมูลการเชื่อมต่อบนเครื่องเรากับบน production ต่างกัน และห้าม commit รหัสผ่านเด็ดขาด ให้เก็บใน environment variable ตอนพัฒนาให้เก็บในไฟล์ `.env` (ที่อยู่ใน `.gitignore`) แล้วโหลดด้วย flag `--env-file` ที่มีในตัว Node (Node 20.6+) หรือ package `dotenv`",
+      )},
+      { code: `# .env  (never commit this file)
+DATABASE_URL=postgres://app:secret@localhost:5432/shop
+
+# start the server with it
+node --env-file=.env server.js`, lang: "bash" },
+      { h: L("A connection pool", "Connection pool") },
+      { p: L(
+        "Opening a database connection takes time, so you create one **pool** when the app starts and reuse it. `pool.query` borrows a connection, runs the query and returns it automatically. Create the pool once in its own module and import it everywhere; never create a pool per request.",
+        "การเปิด connection ของ database ใช้เวลา จึงสร้าง **pool** หนึ่งตัวตอนแอปเริ่มแล้วใช้ซ้ำ `pool.query` ยืม connection มารัน query แล้วคืนให้อัตโนมัติ ให้สร้าง pool ครั้งเดียวใน module ของมันเองแล้ว import ไปใช้ทุกที่ ห้ามสร้าง pool ทุก request",
+      )},
+      { code: `// db.js
+import pg from "pg";
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,                          // at most 10 open connections
+});`, lang: "js" },
+      { h: L("Parameterised queries", "Query แบบใช้ parameter") },
+      { p: L(
+        "Never build SQL by gluing strings together with user input. Pass values separately as `$1`, `$2`…; the driver sends them apart from the SQL text, so input like `'; DROP TABLE users; --` is treated as plain data. This one habit prevents **SQL injection**, one of the most common security holes.",
+        "ห้ามสร้าง SQL ด้วยการต่อ string กับ input ของผู้ใช้ ให้ส่งค่าแยกเป็น `$1`, `$2`… driver จะส่งค่าแยกจากข้อความ SQL ดังนั้น input อย่าง `'; DROP TABLE users; --` จะถูกมองเป็นข้อมูลธรรมดา นิสัยนี้ข้อเดียวป้องกัน **SQL injection** ซึ่งเป็นช่องโหว่ที่พบบ่อยที่สุดอย่างหนึ่ง",
+      )},
+      { code: `import { pool } from "./db.js";
+
+// BAD: SQL injection
+await pool.query(\`SELECT * FROM users WHERE email = '\${email}'\`);
+
+// GOOD
+const { rows } = await pool.query(
+  "SELECT id, email, name FROM users WHERE email = $1",
+  [email],
+);
+const user = rows[0];          // undefined if not found
+
+app.post("/users", async (req, res) => {
+  const { rows } = await pool.query(
+    "INSERT INTO users (email, name) VALUES ($1, $2) RETURNING id, email, name",
+    [req.body.email, req.body.name],
+  );
+  res.status(201).json(rows[0]);
+});`, lang: "js" },
+      { h: L("Transactions", "Transaction") },
+      { p: L(
+        "When several statements must succeed or fail together (move money, create an order and its lines), use a transaction. It must run on **one** connection, so take a client from the pool, and always release it in `finally`; a leaked client eventually exhausts the pool and the app hangs.",
+        "เมื่อหลายคำสั่งต้องสำเร็จหรือล้มเหลวไปด้วยกัน (โอนเงิน, สร้าง order พร้อมรายการ) ให้ใช้ transaction ซึ่งต้องรันบน connection **ตัวเดียว** จึงต้องยืม client จาก pool และคืนใน `finally` เสมอ client ที่ไม่ถูกคืนจะทำให้ pool หมดและแอปค้างในที่สุด",
+      )},
+      { code: `const client = await pool.connect();
+try {
+  await client.query("BEGIN");
+  await client.query("UPDATE accounts SET balance = balance - $1 WHERE id = $2", [amt, from]);
+  await client.query("UPDATE accounts SET balance = balance + $1 WHERE id = $2", [amt, to]);
+  await client.query("COMMIT");
+} catch (err) {
+  await client.query("ROLLBACK");
+  throw err;
+} finally {
+  client.release();
+}`, lang: "js" },
+      { h: L("MongoDB with Mongoose", "MongoDB ด้วย Mongoose") },
+      { p: L(
+        "MongoDB stores JSON-like **documents** instead of rows, which feels natural from JavaScript. Mongoose adds schemas and validation on top. Connect once at startup, define a model, then query with methods instead of SQL.",
+        "MongoDB เก็บ **document** ที่คล้าย JSON แทนแถว จึงรู้สึกเป็นธรรมชาติเมื่อใช้จาก JavaScript ส่วน Mongoose เพิ่ม schema และ validation ด้านบน เชื่อมต่อครั้งเดียวตอน startup สร้าง model แล้ว query ด้วย method แทน SQL",
+      )},
+      { code: `import mongoose from "mongoose";
+await mongoose.connect(process.env.MONGO_URL);
+
+const User = mongoose.model("User", new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  name: String,
+}, { timestamps: true }));
+
+await User.create({ email: "ada@x.com", name: "Ada" });
+const ada = await User.findOne({ email: "ada@x.com" });`, lang: "js" },
+      { h: L("Driver, query builder or ORM?", "Driver, query builder หรือ ORM?") },
+      { list: [
+        L("**Driver (`pg`, `mysql2`):** you write SQL. Full control and speed; more typing.", "**Driver (`pg`, `mysql2`):** เขียน SQL เอง ควบคุมได้เต็มที่และเร็ว แต่พิมพ์เยอะกว่า"),
+        L("**Query builder (Knex, Kysely):** build SQL with functions; Kysely adds TypeScript types.", "**Query builder (Knex, Kysely):** สร้าง SQL ด้วย function และ Kysely เพิ่ม type ของ TypeScript"),
+        L("**ORM (Prisma, Drizzle, TypeORM, Sequelize):** a schema file, generated types, migrations and a high-level API. Prisma is the most popular today; see the Prisma track.", "**ORM (Prisma, Drizzle, TypeORM, Sequelize):** มีไฟล์ schema, type ที่สร้างให้, migration และ API ระดับสูง ปัจจุบัน Prisma นิยมที่สุด ดูได้ในแทร็ก Prisma"),
+      ]},
+      { summary: [
+        L("Connection strings live in env variables (`.env` + `--env-file`), never in git.", "connection string อยู่ใน env variable (`.env` + `--env-file`) ไม่อยู่ใน git"),
+        L("Create one pool at startup; `pool.query` borrows and returns connections.", "สร้าง pool ตัวเดียวตอน startup และ `pool.query` ยืมแล้วคืน connection ให้"),
+        L("Always use `$1` parameters: no string-built SQL.", "ใช้ parameter `$1` เสมอ ห้ามสร้าง SQL จากการต่อ string"),
+        L("Transactions use one client: BEGIN / COMMIT / ROLLBACK, then `release()` in `finally`.", "transaction ใช้ client ตัวเดียว: BEGIN / COMMIT / ROLLBACK แล้ว `release()` ใน `finally`"),
+      ]},
+    ],
+  },
+  {
+    title: L("Authentication: passwords, sessions & JWT", "Authentication: รหัสผ่าน, session และ JWT"),
+    blocks: [
+      { p: L(
+        "Almost every API needs to know who is calling. This lesson builds the standard pieces in Express: storing passwords safely, a register and login flow, issuing a token, and middleware that protects routes and checks roles. It ends with how to choose between sessions and JWTs.",
+        "API เกือบทุกตัวต้องรู้ว่าใครเป็นคนเรียก บทนี้สร้างส่วนประกอบมาตรฐานใน Express: เก็บรหัสผ่านอย่างปลอดภัย, ขั้นตอนสมัครและ login, ออก token และ middleware ที่ป้องกัน route และตรวจ role แล้วปิดท้ายด้วยวิธีเลือกระหว่าง session กับ JWT",
+      )},
+      { h: L("Hashing passwords", "การ hash รหัสผ่าน") },
+      { p: L(
+        "Store a **hash** of the password, never the password itself. Use a deliberately slow algorithm with a salt, such as **bcrypt** or **argon2**, so stolen hashes take years to crack. Fast hashes like SHA-256 are wrong here; attackers can try billions per second.",
+        "เก็บ **hash** ของรหัสผ่าน ห้ามเก็บรหัสผ่านตรงๆ ใช้ algorithm ที่ตั้งใจให้ช้าและมี salt อย่าง **bcrypt** หรือ **argon2** เพื่อให้ hash ที่ถูกขโมยต้องใช้เวลาหลายปีกว่าจะแกะได้ hash ที่เร็วอย่าง SHA-256 ใช้ไม่ได้ เพราะผู้โจมตีลองได้หลายพันล้านครั้งต่อวินาที",
+      )},
+      { code: `import bcrypt from "bcrypt";
+
+app.post("/auth/register", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password || password.length < 8)
+    return res.status(400).json({ error: "email and an 8+ character password are required" });
+
+  const hash = await bcrypt.hash(password, 12);     // 12 = cost factor
+  try {
+    const { rows } = await pool.query(
+      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id",
+      [email, hash],
+    );
+    res.status(201).json({ id: rows[0].id });
+  } catch (err) {
+    if (err.code === "23505") return res.status(409).json({ error: "email already used" });  // unique violation
+    throw err;
+  }
+});`, lang: "js" },
+      { h: L("Logging in and issuing a JWT", "Login และออก JWT") },
+      { p: L(
+        "A **JWT** (JSON Web Token) is three base64 parts: a header, a payload with **claims** (`sub` = user id, `role`, `exp` = expiry), and a signature made with a secret only the server knows. Anyone can read the payload, so never put secrets in it, but nobody can change it without breaking the signature.",
+        "**JWT** (JSON Web Token) คือ 3 ส่วนที่เข้ารหัส base64: header, payload ที่มี **claim** (`sub` = id ผู้ใช้, `role`, `exp` = เวลาหมดอายุ) และลายเซ็นที่สร้างด้วย secret ที่ server รู้คนเดียว ใครก็อ่าน payload ได้ จึงห้ามใส่ข้อมูลลับ แต่ไม่มีใครแก้ได้โดยไม่ทำให้ลายเซ็นเสีย",
+      )},
+      { code: `import jwt from "jsonwebtoken";
+
+app.post("/auth/login", async (req, res) => {
+  const { email, password } = req.body;
+  const { rows } = await pool.query("SELECT id, role, password_hash FROM users WHERE email = $1", [email]);
+  const user = rows[0];
+  const ok = user && await bcrypt.compare(password, user.password_hash);
+  if (!ok) return res.status(401).json({ error: "invalid email or password" });   // same message for both
+
+  const token = jwt.sign(
+    { sub: user.id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: "15m" },
+  );
+  res.json({ token });
+});`, lang: "js" },
+      { h: L("Protecting routes with middleware", "ป้องกัน route ด้วย middleware") },
+      { p: L(
+        "The client sends the token in the `Authorization: Bearer <token>` header. An auth middleware verifies it and attaches the user to `req`. A second, smaller middleware checks roles. Because they're just middleware, you add them to exactly the routes that need them.",
+        "client ส่ง token ใน header `Authorization: Bearer <token>` middleware ของ auth ตรวจมันแล้วแนบผู้ใช้ไว้ที่ `req` และ middleware ตัวเล็กอีกตัวตรวจ role เพราะเป็นแค่ middleware จึงใส่ได้เฉพาะ route ที่ต้องการ",
+      )},
+      { code: `function requireAuth(req, res, next) {
+  const header = req.headers.authorization ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!token) return res.status(401).json({ error: "login required" });
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);   // throws if forged or expired
+    next();
+  } catch {
+    res.status(401).json({ error: "invalid or expired token" });
+  }
+}
+
+const requireRole = (role) => (req, res, next) =>
+  req.user?.role === role ? next() : res.status(403).json({ error: "forbidden" });
+
+app.get("/me", requireAuth, (req, res) => res.json({ id: req.user.sub }));
+app.delete("/users/:id", requireAuth, requireRole("admin"), deleteUser);`, lang: "js" },
+      { h: L("Sessions or JWT?", "Session หรือ JWT?") },
+      { list: [
+        L("**Session:** the server stores a session (in Redis or the DB) and the browser holds only a random id in a cookie. Logout and bans take effect instantly. Use `express-session`.", "**Session:** server เก็บ session (ใน Redis หรือ DB) และ browser ถือแค่ id สุ่มใน cookie การ logout และแบนมีผลทันที ใช้ `express-session`"),
+        L("**JWT:** nothing stored on the server; any service with the secret (or public key) can verify it. But you can't revoke a token early, so keep it short-lived and pair it with a refresh token.", "**JWT:** ไม่ต้องเก็บอะไรบน server service ไหนที่มี secret (หรือ public key) ก็ตรวจได้ แต่ยกเลิก token ก่อนหมดอายุไม่ได้ จึงควรให้อายุสั้นและใช้คู่กับ refresh token"),
+        L("For a browser app, store tokens in an **httpOnly, Secure, SameSite** cookie rather than `localStorage`, so injected scripts can't read them.", "สำหรับแอปบน browser ให้เก็บ token ใน cookie ที่เป็น **httpOnly, Secure, SameSite** แทน `localStorage` เพื่อให้ script ที่ถูกแทรกเข้ามาอ่านไม่ได้"),
+        L("Don't want to build it? Use a provider: Auth.js, Passport strategies (Google, GitHub), Clerk, Auth0 or Supabase Auth.", "ไม่อยากสร้างเอง? ใช้ provider: Auth.js, strategy ของ Passport (Google, GitHub), Clerk, Auth0 หรือ Supabase Auth"),
+      ]},
+      { warn: L(
+        "Rate-limit the login route (for example with `express-rate-limit`) so attackers can't guess passwords at full speed, and always serve auth over HTTPS.",
+        "จำกัดอัตรา request ของ route login (เช่นด้วย `express-rate-limit`) เพื่อไม่ให้ผู้โจมตีเดารหัสผ่านได้เต็มความเร็ว และให้บริการ auth ผ่าน HTTPS เสมอ",
+      )},
+      { summary: [
+        L("Hash with bcrypt/argon2; check with `bcrypt.compare`.", "hash ด้วย bcrypt/argon2 และตรวจด้วย `bcrypt.compare`"),
+        L("Login → `jwt.sign({ sub, role }, secret, { expiresIn })`; same error for wrong email or password.", "login → `jwt.sign({ sub, role }, secret, { expiresIn })` และใช้ error เดียวกันเมื่ออีเมลหรือรหัสผ่านผิด"),
+        L("`requireAuth` middleware verifies the Bearer token and sets `req.user`; `requireRole` returns 403.", "middleware `requireAuth` ตรวจ Bearer token แล้วตั้ง `req.user` และ `requireRole` คืน 403"),
+        L("Sessions revoke instantly; JWTs scale statelessly but need short expiry.", "session ยกเลิกได้ทันที ส่วน JWT ขยายแบบ stateless ได้ แต่ต้องอายุสั้น"),
+      ]},
+    ],
+  },
+  {
+    title: L("Popular libraries", "Library ยอดนิยม"),
+    blocks: [
+      { p: L(
+        "npm has millions of packages, but real Node backends lean on a small, well-known set. This lesson lists them by job with a one-line reason to use each, so you can recognise them in a codebase and pick sensible defaults for your own projects.",
+        "npm มี package หลายล้านตัว แต่ backend Node จริงใช้ชุดเล็กๆ ที่รู้จักกันดี บทนี้แบ่งตามหน้าที่พร้อมเหตุผลบรรทัดเดียวที่ควรใช้แต่ละตัว เพื่อให้ดูออกเมื่อเจอในโค้ด และเลือกค่าเริ่มต้นที่เหมาะกับโปรเจกต์ของตัวเองได้",
+      )},
+      { h: L("Web frameworks", "Web framework") },
+      { list: [
+        L("**Express:** the classic; minimal, huge ecosystem of middleware.", "**Express:** ตัวคลาสสิก เรียบง่าย มี middleware ให้เลือกมหาศาล"),
+        L("**Fastify:** faster than Express, built-in schema validation and logging.", "**Fastify:** เร็วกว่า Express มี validation ด้วย schema และ logging ในตัว"),
+        L("**NestJS:** structured, Angular/Spring-style framework with modules, decorators and dependency injection. Popular in larger teams.", "**NestJS:** framework ที่มีโครงสร้างแบบ Angular/Spring มี module, decorator และ dependency injection นิยมในทีมใหญ่"),
+        L("**Hono:** tiny and runs everywhere (Node, Bun, Cloudflare Workers).", "**Hono:** เล็กมาก และรันได้ทุกที่ (Node, Bun, Cloudflare Workers)"),
+      ]},
+      { h: L("Validation and data", "Validation และข้อมูล") },
+      { list: [
+        L("**Zod:** declare the shape of input once and validate `req.body` against it; gives TypeScript types too.", "**Zod:** ประกาศรูปร่างของ input ครั้งเดียวแล้วใช้ validate `req.body` และได้ type ของ TypeScript ด้วย"),
+        L("**Prisma** / **Drizzle:** type-safe ORMs with migrations. **pg**, **mysql2:** raw drivers. **Mongoose:** MongoDB.", "**Prisma** / **Drizzle:** ORM ที่ type-safe พร้อม migration ส่วน **pg**, **mysql2:** driver ตรงๆ และ **Mongoose:** สำหรับ MongoDB"),
+        L("**ioredis:** Redis for caching, sessions and rate limits. **BullMQ:** background job queues on Redis.", "**ioredis:** Redis สำหรับ cache, session และ rate limit ส่วน **BullMQ:** คิวงานเบื้องหลังบน Redis"),
+      ]},
+      { code: `import { z } from "zod";
+
+const CreateUser = z.object({
+  email: z.string().email(),
+  name: z.string().min(1),
+  age: z.number().int().min(0).optional(),
+});
+
+app.post("/users", (req, res) => {
+  const parsed = CreateUser.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json(parsed.error.flatten());
+  // parsed.data is now known to be valid
+});`, lang: "js" },
+      { h: L("Security and HTTP", "Security และ HTTP") },
+      { list: [
+        L("**helmet:** sets safe HTTP headers in one line.", "**helmet:** ตั้ง HTTP header ที่ปลอดภัยในบรรทัดเดียว"),
+        L("**cors:** allow a frontend on another origin to call your API.", "**cors:** อนุญาตให้ frontend จาก origin อื่นเรียก API ได้"),
+        L("**express-rate-limit:** limit requests per IP. **bcrypt** / **argon2**, **jsonwebtoken** / **jose:** auth building blocks.", "**express-rate-limit:** จำกัด request ต่อ IP ส่วน **bcrypt** / **argon2**, **jsonwebtoken** / **jose:** ชิ้นส่วนของ auth"),
+        L("**Built-in `fetch`** (Node 18+) for calling other APIs; **axios** if you want interceptors and older-Node support.", "**`fetch` ในตัว** (Node 18+) สำหรับเรียก API อื่น และ **axios** ถ้าต้องการ interceptor หรือรองรับ Node รุ่นเก่า"),
+      ]},
+      { code: `import helmet from "helmet";
+import cors from "cors";
+
+app.use(helmet());
+app.use(cors({ origin: "https://myapp.com", credentials: true }));
+
+const res = await fetch("https://api.example.com/rates", { signal: AbortSignal.timeout(5000) });
+if (!res.ok) throw new Error(\`rates API failed: \${res.status}\`);
+const rates = await res.json();`, lang: "js" },
+      { h: L("Logging, testing and tooling", "Logging, การทดสอบ และเครื่องมือ") },
+      { list: [
+        L("**pino:** fast structured (JSON) logging; **winston** is the older alternative.", "**pino:** logging แบบมีโครงสร้าง (JSON) ที่เร็ว ส่วน **winston** เป็นตัวเลือกที่เก่ากว่า"),
+        L("**Vitest** or **Jest:** unit tests. **Supertest:** send requests to your Express app in tests. Node also has a built-in `node:test` runner.", "**Vitest** หรือ **Jest:** unit test ส่วน **Supertest:** ส่ง request ไปที่แอป Express ในเทสต์ และ Node มี runner `node:test` ในตัวด้วย"),
+        L("**tsx:** run TypeScript files directly. **nodemon** or `node --watch`: restart on changes.", "**tsx:** รันไฟล์ TypeScript ได้ตรงๆ ส่วน **nodemon** หรือ `node --watch`: restart เมื่อไฟล์เปลี่ยน"),
+        L("**ESLint** + **Prettier:** lint and format. **dayjs** / **date-fns:** dates. **lodash:** utilities (less needed today).", "**ESLint** + **Prettier:** lint และจัดรูปแบบโค้ด ส่วน **dayjs** / **date-fns:** จัดการวันที่ และ **lodash:** utility (ปัจจุบันจำเป็นน้อยลง)"),
+      ]},
+      { code: `import request from "supertest";
+import { test, expect } from "vitest";
+import { app } from "./app.js";
+
+test("GET /users/:id returns 404 for a missing user", async () => {
+  const res = await request(app).get("/users/does-not-exist");
+  expect(res.status).toBe(404);
+});`, lang: "js" },
+      { tip: L(
+        "Export `app` from one file and call `app.listen` in another (`server.js`). Then tests can import the app without opening a real port.",
+        "export `app` จากไฟล์หนึ่ง แล้วเรียก `app.listen` ในอีกไฟล์ (`server.js`) เทสต์จะ import แอปได้โดยไม่ต้องเปิด port จริง",
+      )},
+      { summary: [
+        L("Frameworks: Express (classic), Fastify (fast), NestJS (structured), Hono (portable).", "framework: Express (คลาสสิก), Fastify (เร็ว), NestJS (มีโครงสร้าง), Hono (ย้ายที่รันได้)"),
+        L("Validate input with Zod; store data with Prisma/Drizzle, pg or Mongoose; cache with ioredis.", "validate input ด้วย Zod เก็บข้อมูลด้วย Prisma/Drizzle, pg หรือ Mongoose และ cache ด้วย ioredis"),
+        L("Always: helmet, cors, rate limiting, and timeouts on `fetch`.", "ใส่เสมอ: helmet, cors, rate limiting และ timeout ของ `fetch`"),
+        L("pino for logs; Vitest + Supertest for tests.", "ใช้ pino สำหรับ log และ Vitest + Supertest สำหรับเทสต์"),
       ]},
     ],
   },

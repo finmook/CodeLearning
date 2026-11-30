@@ -53,6 +53,168 @@ function fail(msg: string): never {
     ],
   },
   {
+    title: L("Typed data structures: arrays, tuples, Map & Set", "Data structure ที่มี type: array, tuple, Map และ Set"),
+    blocks: [
+      { p: L(
+        "TypeScript uses JavaScript's containers (arrays, objects, `Map`, `Set`) and adds types to what goes inside them. Once the container is typed, the compiler checks every push, lookup and loop for you. This lesson shows how to type each container, plus **tuples** and **readonly** arrays.",
+        "TypeScript ใช้ container ของ JavaScript (array, object, `Map`, `Set`) แล้วเพิ่ม type ให้ของที่อยู่ข้างใน เมื่อ container มี type แล้ว compiler จะตรวจทุกการ push, การค้นหา และการวนลูปให้ บทนี้แสดงวิธีใส่ type ให้แต่ละ container รวมถึง **tuple** และ array แบบ **readonly**",
+      )},
+      { h: L("Arrays", "Array") },
+      { p: L(
+        "Write `number[]` or the equivalent `Array<number>`. An empty array needs an annotation, or TypeScript can't know what will go in it. Array methods keep the types flowing: `map` on a `User[]` with `u => u.name` gives a `string[]`.",
+        "เขียน `number[]` หรือแบบเดียวกัน `Array<number>` array ว่างต้องระบุ type ไม่งั้น TypeScript ไม่รู้ว่าจะใส่อะไร method ของ array ส่งต่อ type ให้เอง: `map` บน `User[]` ด้วย `u => u.name` ได้ `string[]`",
+      )},
+      { code: `const scores: number[] = [];
+scores.push(90);
+scores.push("A");                      // error: string is not number
+
+type User = { id: number; name: string; active: boolean };
+const users: User[] = [{ id: 1, name: "Ada", active: true }];
+
+const names = users.map(u => u.name);              // string[]
+const firstActive = users.find(u => u.active);     // User | undefined
+const total = scores.reduce((sum, s) => sum + s, 0);` },
+      { warn: L(
+        "`arr[i]` is typed as the element type even when `i` is out of range, so it may really be `undefined`. Turn on `noUncheckedIndexedAccess` in tsconfig to make the compiler include `undefined` in index results.",
+        "`arr[i]` มี type เป็น type ของสมาชิกแม้ `i` จะเกินขอบเขต จึงอาจเป็น `undefined` จริงๆ ให้เปิด `noUncheckedIndexedAccess` ใน tsconfig เพื่อให้ compiler รวม `undefined` ในผลของการเข้าถึงด้วย index",
+      )},
+      { h: L("readonly arrays and tuples", "Array แบบ readonly และ tuple") },
+      { p: L(
+        "`readonly string[]` forbids `push`, `pop` and assignment, which is good for function parameters you don't intend to change. A **tuple** is a fixed-length array where each position has its own type, often used to return two values. `as const` turns a literal into a deeply readonly tuple or object with exact values.",
+        "`readonly string[]` ห้าม `push`, `pop` และการกำหนดค่า เหมาะกับ parameter ของ function ที่ไม่ตั้งใจจะแก้ **tuple** คือ array ความยาวคงที่ที่แต่ละตำแหน่งมี type ของตัวเอง มักใช้คืนค่าสองค่า ส่วน `as const` เปลี่ยน literal ให้เป็น tuple หรือ object ที่ readonly ทั้งหมดและมีค่าตรงตัว",
+      )},
+      { code: `function sum(xs: readonly number[]) {
+  xs.push(1);                          // error: push doesn't exist on readonly
+  return xs.reduce((a, b) => a + b, 0);
+}
+
+function minMax(xs: number[]): [number, number] {
+  return [Math.min(...xs), Math.max(...xs)];
+}
+const [lo, hi] = minMax([3, 1, 4]);    // lo: number, hi: number
+
+const ROLES = ["admin", "editor", "viewer"] as const;
+type Role = (typeof ROLES)[number];    // "admin" | "editor" | "viewer"` },
+      { h: L("Objects as dictionaries", "Object ในฐานะ dictionary") },
+      { p: L(
+        "When the keys come from data rather than a fixed list, type the object as `Record<string, V>` or with an index signature. If the keys are a known set, use a union as the key type and the compiler will require every key.",
+        "เมื่อ key มาจากข้อมูลแทนที่จะเป็นรายการที่รู้ล่วงหน้า ให้ระบุ type ของ object เป็น `Record<string, V>` หรือใช้ index signature ถ้า key เป็นชุดที่รู้แน่นอน ให้ใช้ union เป็น type ของ key แล้ว compiler จะบังคับให้มีทุก key",
+      )},
+      { code: `const stock: Record<string, number> = { apple: 3 };
+stock["pear"] = 0;
+
+const labels: Record<Role, string> = {          // must have all three roles
+  admin: "Administrator",
+  editor: "Editor",
+  viewer: "Read only",
+};` },
+      { h: L("Map and Set", "Map และ Set") },
+      { p: L(
+        "`Map<K, V>` and `Set<T>` take their types as generics. `map.get(key)` returns `V | undefined`, because the key may be missing, so you have to handle that case. This is safer than a plain object, where a missing key isn't flagged.",
+        "`Map<K, V>` และ `Set<T>` รับ type เป็น generic `map.get(key)` คืน `V | undefined` เพราะ key อาจไม่มี จึงต้องจัดการกรณีนั้น ซึ่งปลอดภัยกว่า object ธรรมดาที่ไม่เตือนเมื่อ key หายไป",
+      )},
+      { code: `const byId = new Map<number, User>();
+for (const u of users) byId.set(u.id, u);
+
+const u = byId.get(7);          // User | undefined
+console.log(u?.name ?? "not found");
+
+const tags = new Set<string>(["ts", "node"]);
+tags.has("ts");                 // true
+const unique = [...new Set(names)];` },
+      { h: L("Which container?", "ใช้ container ไหน?") },
+      { list: [
+        L("**Array `T[]`:** an ordered list; you loop over it or access by index.", "**Array `T[]`:** รายการที่มีลำดับ ใช้วนลูปหรือเข้าถึงด้วย index"),
+        L("**Tuple `[A, B]`:** a small fixed group of positions, like a function returning two values.", "**Tuple `[A, B]`:** กลุ่มตำแหน่งเล็กๆ ที่คงที่ เช่น function ที่คืนสองค่า"),
+        L("**Object type / interface:** a record with known field names (a user, an order).", "**Object type / interface:** record ที่รู้ชื่อ field (ผู้ใช้, order)"),
+        L("**`Map<K, V>`:** lookups by keys that come from data; O(1) get/set.", "**`Map<K, V>`:** ค้นหาด้วย key ที่มาจากข้อมูล get/set เป็น O(1)"),
+        L("**`Set<T>`:** uniqueness and fast membership checks.", "**`Set<T>`:** ค่าไม่ซ้ำ และเช็กว่ามีอยู่ได้เร็ว"),
+      ]},
+      { summary: [
+        L("Type empty arrays (`const xs: number[] = []`); methods like `map` and `find` infer the rest.", "ระบุ type ให้ array ว่าง (`const xs: number[] = []`) แล้ว method อย่าง `map` และ `find` อนุมานส่วนที่เหลือให้"),
+        L("`readonly T[]` for inputs you won't change; tuples for fixed positions; `as const` for literal values.", "ใช้ `readonly T[]` กับ input ที่ไม่แก้, tuple กับตำแหน่งคงที่ และ `as const` กับค่า literal"),
+        L("`Record<K, V>` for dictionaries; a union key forces every key to exist.", "`Record<K, V>` สำหรับ dictionary และ key ที่เป็น union บังคับให้มีทุก key"),
+        L("`Map.get` returns `V | undefined`: handle the missing case.", "`Map.get` คืน `V | undefined` ต้องจัดการกรณีที่ไม่มี"),
+      ]},
+    ],
+  },
+  {
+    title: L("Control flow: if, switch & loops", "Control flow: if, switch และลูป"),
+    blocks: [
+      { p: L(
+        "TypeScript's `if`, `switch` and loops are exactly JavaScript's. What TypeScript adds is that it **follows your control flow**: after `if (x === null) return`, it knows `x` isn't null below. This lesson covers the loop forms and shows how control flow and types work together, including the `never` trick that catches a forgotten case.",
+        "`if`, `switch` และลูปของ TypeScript เหมือน JavaScript ทุกอย่าง สิ่งที่ TypeScript เพิ่มคือมัน **ติดตาม control flow** ของเรา: หลัง `if (x === null) return` มันรู้ว่าข้างล่าง `x` ไม่เป็น null บทนี้สอนรูปแบบของลูปและแสดงว่า control flow กับ type ทำงานร่วมกันอย่างไร รวมถึงเทคนิค `never` ที่จับ case ที่ลืมเขียน",
+      )},
+      { h: L("if and early returns narrow types", "if และ early return ช่วย narrow type") },
+      { code: `function greet(name: string | null) {
+  if (name === null) return "Hello, guest";   // guard clause
+  return \`Hello, \${name.toUpperCase()}\`;     // name: string here
+}
+
+const discount = isMember ? 0.1 : 0;           // ternary picks a value
+const city = user?.address?.city ?? "unknown"; // optional chaining + default` },
+      { h: L("switch with exhaustiveness checking", "switch พร้อมการตรวจว่าครบทุกกรณี") },
+      { p: L(
+        "When you `switch` over a union, each `case` narrows the value. In the `default` branch, assign the value to a variable of type `never`. If every case is handled, nothing can reach there and it compiles. If someone later adds a new member to the union, this line becomes a compile error that points at the switch you forgot to update.",
+        "เมื่อ `switch` บน union แต่ละ `case` จะ narrow ค่าให้ ในส่วน `default` ให้กำหนดค่าให้ตัวแปร type `never` ถ้าจัดการครบทุก case จะไม่มีอะไรไปถึงตรงนั้นและ compile ผ่าน ถ้าวันหลังมีคนเพิ่มสมาชิกใหม่ใน union บรรทัดนี้จะกลายเป็น compile error ที่ชี้ไปยัง switch ที่ลืมแก้",
+      )},
+      { code: `type Status = "pending" | "paid" | "shipped";
+
+function label(s: Status): string {
+  switch (s) {
+    case "pending": return "Waiting for payment";
+    case "paid":    return "Preparing";
+    case "shipped": return "On the way";
+    default: {
+      const unreachable: never = s;     // error here if a case is missing
+      return unreachable;
+    }
+  }
+}` },
+      { h: L("Loops", "ลูป") },
+      { list: [
+        L("`for (let i = 0; i < n; i++)`: when you need the index.", "`for (let i = 0; i < n; i++)`: เมื่อต้องการ index"),
+        L("`for (const x of xs)`: each value of an array, string, Map or Set; works with `break`, `continue` and `await`.", "`for (const x of xs)`: แต่ละค่าของ array, string, Map หรือ Set ใช้กับ `break`, `continue` และ `await` ได้"),
+        L("`for (const key in obj)`: object keys only. `key` is typed `string`, not `keyof typeof obj`.", "`for (const key in obj)`: key ของ object เท่านั้น และ `key` มี type เป็น `string` ไม่ใช่ `keyof typeof obj`"),
+        L("`while` / `do...while`: an unknown number of rounds.", "`while` / `do...while`: จำนวนรอบที่ไม่รู้ล่วงหน้า"),
+        L("`xs.forEach(fn)`: no `break`, ignores `await`. Prefer `for...of`.", "`xs.forEach(fn)`: `break` ไม่ได้และไม่สนใจ `await` ใช้ `for...of` ดีกว่า"),
+      ]},
+      { code: `for (const [i, u] of users.entries()) console.log(i, u.name);
+
+for (const [key, value] of Object.entries(config)) {
+  // key: string, value: the union of config's value types
+}
+
+for (const [id, user] of byId) { /* Map iterates as [key, value] */ }` },
+      { tip: L(
+        "`Object.keys(obj)` is typed as `string[]`, not as the object's exact keys, because an object may have extra properties at runtime. If you are sure, cast: `(Object.keys(obj) as (keyof typeof obj)[])`.",
+        "`Object.keys(obj)` มี type เป็น `string[]` ไม่ใช่ key ตรงตัวของ object เพราะตอน runtime object อาจมี property อื่นเพิ่มมา ถ้ามั่นใจให้ cast: `(Object.keys(obj) as (keyof typeof obj)[])`",
+      )},
+      { h: L("Errors", "Error") },
+      { p: L(
+        "In a `catch`, the error is typed `unknown`, because JavaScript can throw anything. Narrow it with `instanceof Error` before reading `.message`. For expected failures (validation, not found), many TypeScript codebases return a **result object** instead of throwing, so the caller must handle both outcomes.",
+        "ใน `catch` error มี type เป็น `unknown` เพราะ JavaScript throw อะไรก็ได้ ต้อง narrow ด้วย `instanceof Error` ก่อนอ่าน `.message` สำหรับความล้มเหลวที่คาดไว้ (validation, ไม่พบข้อมูล) โค้ด TypeScript หลายที่คืน **result object** แทนการ throw เพื่อบังคับให้ผู้เรียกจัดการทั้งสองผลลัพธ์",
+      )},
+      { code: `type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function parseAge(input: string): Result<number> {
+  const n = Number(input);
+  if (!Number.isInteger(n) || n < 0) return { ok: false, error: "not a valid age" };
+  return { ok: true, value: n };
+}
+
+const r = parseAge("42");
+if (r.ok) console.log(r.value + 1);   // narrowed to the success shape
+else console.error(r.error);` },
+      { summary: [
+        L("Control flow narrows types: after a guard clause, the checked case is gone.", "control flow narrow type ให้: หลัง guard clause กรณีที่ตรวจแล้วจะหายไป"),
+        L("Add `const x: never = value` in `default` to catch unhandled union members.", "ใส่ `const x: never = value` ใน `default` เพื่อจับสมาชิกของ union ที่ไม่ได้จัดการ"),
+        L("`for...of` for values (and `await`), `for...in` only for keys; avoid `forEach` with async.", "`for...of` สำหรับค่า (และ `await`), `for...in` เฉพาะ key และเลี่ยง `forEach` กับ async"),
+        L("Caught errors are `unknown`; a `Result<T>` union makes failures explicit.", "error ที่ catch ได้เป็น `unknown` และ union `Result<T>` ทำให้ความล้มเหลวชัดเจน"),
+      ]},
+    ],
+  },
+  {
     title: L("Object types: interface & type", "Object type: interface และ type"),
     blocks: [
       { p: L(
@@ -364,6 +526,358 @@ const user = UserSchema.parse(await res.json());   // throws if the shape is wro
         L("`async` functions return `Promise<T>`; errors become rejections.", "`async` function คืน `Promise<T>` และ error กลายเป็นการ reject"),
         L("Caught errors are `unknown`; narrow with `instanceof Error`.", "error ที่ catch ได้เป็น `unknown` ให้ narrow ด้วย `instanceof Error`"),
         L("`as` is not validation. Validate outside data with a schema.", "`as` ไม่ใช่การ validate ให้ตรวจข้อมูลภายนอกด้วย schema"),
+      ]},
+    ],
+  },
+  {
+    title: L("Building and calling APIs", "สร้างและเรียก API"),
+    blocks: [
+      { p: L(
+        "TypeScript is most useful at the edges of a program, where data comes in from the network. This lesson builds a small typed REST API with Express, validates requests with Zod so the types are actually true at runtime, and then writes a typed client that calls an API with `fetch`.",
+        "TypeScript มีประโยชน์ที่สุดที่ขอบของโปรแกรม ตรงที่ข้อมูลเข้ามาจากเครือข่าย บทนี้สร้าง REST API เล็กๆ ที่มี type ด้วย Express ใช้ Zod validate request เพื่อให้ type เป็นจริงตอน runtime แล้วเขียน client ที่มี type ซึ่งเรียก API ด้วย `fetch`",
+      )},
+      { h: L("Setting up a TypeScript server", "ตั้งค่า server ที่เป็น TypeScript") },
+      { code: `npm init -y
+npm i express zod
+npm i -D typescript tsx @types/express @types/node
+npx tsc --init
+npx tsx watch src/server.ts      # run TypeScript directly, restart on change`, lang: "bash" },
+      { p: L(
+        "Packages written in plain JavaScript ship their types separately as `@types/<name>`. Express is one of them. Packages written in TypeScript (Zod, Prisma) include their own types.",
+        "package ที่เขียนด้วย JavaScript ธรรมดาแยก type ไว้ใน `@types/<name>` ซึ่ง Express ก็เป็นแบบนั้น ส่วน package ที่เขียนด้วย TypeScript (Zod, Prisma) มี type มาในตัว",
+      )},
+      { h: L("One schema, two jobs", "schema เดียว ใช้สองงาน") },
+      { p: L(
+        "A Zod schema validates data at runtime **and** produces a TypeScript type with `z.infer`. Define the request shape once and you never have a type that says one thing while the data says another.",
+        "schema ของ Zod validate ข้อมูลตอน runtime **และ** สร้าง type ของ TypeScript ด้วย `z.infer` ประกาศรูปร่างของ request ครั้งเดียว แล้วจะไม่มีวันที่ type บอกอย่างหนึ่งแต่ข้อมูลเป็นอีกอย่าง",
+      )},
+      { code: `import { z } from "zod";
+
+export const CreateUser = z.object({
+  email: z.string().email(),
+  name: z.string().min(1).max(100),
+  age: z.number().int().nonnegative().optional(),
+});
+export type CreateUser = z.infer<typeof CreateUser>;
+// { email: string; name: string; age?: number | undefined }` },
+      { h: L("Typed Express routes", "Route ของ Express ที่มี type") },
+      { p: L(
+        "`Request` takes generics for the route params, response body and request body, in that order. Use `safeParse` on `req.body`: it returns either the typed data or a list of errors, without throwing.",
+        "`Request` รับ generic สำหรับ route param, response body และ request body ตามลำดับ ใช้ `safeParse` กับ `req.body` ซึ่งคืนข้อมูลที่มี type หรือรายการ error โดยไม่ throw",
+      )},
+      { code: `import express, { type Request, type Response } from "express";
+
+type User = CreateUser & { id: string };
+const users = new Map<string, User>();
+
+const app = express();
+app.use(express.json());
+
+app.get("/users/:id", (req: Request<{ id: string }>, res: Response<User | { error: string }>) => {
+  const user = users.get(req.params.id);
+  if (!user) return res.status(404).json({ error: "not found" });
+  res.json(user);
+});
+
+app.post("/users", (req, res) => {
+  const parsed = CreateUser.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
+  const user: User = { id: crypto.randomUUID(), ...parsed.data };
+  users.set(user.id, user);
+  res.status(201).json(user);
+});
+
+app.listen(3000);` },
+      { tip: L(
+        "Want this structure built in? **NestJS** is a TypeScript-first framework with controllers, services and dependency injection (similar to Spring Boot), and **Fastify** generates types from JSON schemas. For a full-stack TypeScript app, **tRPC** lets the frontend call server functions with shared types and no REST layer at all.",
+        "อยากได้โครงสร้างนี้มาในตัว? **NestJS** คือ framework ที่ออกแบบมาสำหรับ TypeScript มี controller, service และ dependency injection (คล้าย Spring Boot) ส่วน **Fastify** สร้าง type จาก JSON schema และสำหรับแอป full-stack ที่เป็น TypeScript **tRPC** ให้ frontend เรียก function ของ server ด้วย type ที่แชร์กันโดยไม่ต้องมีชั้น REST เลย",
+      )},
+      { h: L("A typed API client", "API client ที่มี type") },
+      { p: L(
+        "On the calling side, `res.json()` returns `Promise<any>`. Wrap `fetch` in a small generic helper that checks the status, sets a timeout and validates the body with a schema. Every call site then gets a real, checked type.",
+        "ฝั่งที่เรียก `res.json()` คืน `Promise<any>` ให้ครอบ `fetch` ด้วย helper ที่เป็น generic ซึ่งตรวจ status ตั้ง timeout และ validate body ด้วย schema ทุกจุดที่เรียกจะได้ type ที่ถูกตรวจแล้วจริงๆ",
+      )},
+      { code: `async function api<T>(path: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> {
+  const res = await fetch(\`https://api.example.com\${path}\`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...init?.headers },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(\`\${init?.method ?? "GET"} \${path} failed: \${res.status}\`);
+  return schema.parse(await res.json());
+}
+
+const UserOut = z.object({ id: z.string(), email: z.string(), name: z.string() });
+
+const user = await api("/users/42", UserOut);         // typed as { id; email; name }
+const created = await api("/users", UserOut, {
+  method: "POST",
+  body: JSON.stringify({ email: "ada@x.com", name: "Ada" }),
+});` },
+      { summary: [
+        L("JavaScript packages need `@types/…`; run TS directly with `tsx`.", "package ที่เป็น JavaScript ต้องมี `@types/…` และรัน TS ได้ตรงๆ ด้วย `tsx`"),
+        L("Zod schema = runtime validation + `z.infer` type, from one definition.", "schema ของ Zod = validation ตอน runtime + type จาก `z.infer` จากการประกาศครั้งเดียว"),
+        L("`Request<Params, ResBody, ReqBody>` types Express handlers; `safeParse` the body.", "`Request<Params, ResBody, ReqBody>` ใส่ type ให้ handler ของ Express และใช้ `safeParse` กับ body"),
+        L("Wrap `fetch` in a generic helper that checks status, times out and validates.", "ครอบ `fetch` ด้วย helper แบบ generic ที่ตรวจ status, มี timeout และ validate"),
+      ]},
+    ],
+  },
+  {
+    title: L("Connecting to a database", "การเชื่อมต่อ database"),
+    blocks: [
+      { p: L(
+        "The big win of TypeScript with a database is that query results get real types, so a renamed column becomes a compile error instead of a production bug. There are three common levels: a raw driver where you declare the row type yourself, a type-safe query builder, and an ORM that generates types from a schema. This lesson shows each, with PostgreSQL.",
+        "ข้อดีใหญ่ของการใช้ TypeScript กับ database คือผลของ query ได้ type จริง คอลัมน์ที่เปลี่ยนชื่อจึงกลายเป็น compile error แทนที่จะเป็นบั๊กบน production มี 3 ระดับที่นิยม: driver ตรงๆ ที่เราประกาศ type ของแถวเอง, query builder ที่ type-safe และ ORM ที่สร้าง type จาก schema บทนี้แสดงแต่ละแบบกับ PostgreSQL",
+      )},
+      { h: L("The connection string", "Connection string") },
+      { p: L(
+        "Read it from an environment variable and fail fast at startup if it's missing. Parsing `process.env` with Zod gives you a typed, validated config object instead of `string | undefined` everywhere.",
+        "อ่านจาก environment variable และให้ fail ทันทีตอน startup ถ้าไม่มี การ parse `process.env` ด้วย Zod ทำให้ได้ object config ที่มี type และผ่านการตรวจแล้ว แทนที่จะเป็น `string | undefined` ทุกที่",
+      )},
+      { code: `// env.ts
+import { z } from "zod";
+export const env = z.object({
+  DATABASE_URL: z.string().url(),
+  JWT_SECRET: z.string().min(32),
+  PORT: z.coerce.number().default(3000),
+}).parse(process.env);          // throws at startup with a clear message` },
+      { h: L("1. Raw driver: pg with typed rows", "1. Driver ตรงๆ: pg กับแถวที่มี type") },
+      { p: L(
+        "`pool.query<Row>` lets you say what each row looks like. TypeScript trusts you here (it can't read your SQL), so keep the row type next to the query. Always pass values as `$1` parameters.",
+        "`pool.query<Row>` ให้เราบอกว่าแต่ละแถวหน้าตาเป็นอย่างไร ตรงนี้ TypeScript เชื่อเรา (มันอ่าน SQL ไม่ได้) จึงควรวาง type ของแถวไว้ข้าง query และส่งค่าเป็น parameter `$1` เสมอ",
+      )},
+      { code: `import pg from "pg";
+import { env } from "./env";
+
+export const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 10 });
+
+type UserRow = { id: number; email: string; name: string; created_at: Date };
+
+export async function findUser(email: string): Promise<UserRow | null> {
+  const { rows } = await pool.query<UserRow>(
+    "SELECT id, email, name, created_at FROM users WHERE email = $1",
+    [email],
+  );
+  return rows[0] ?? null;
+}` },
+      { h: L("2. ORM: Prisma", "2. ORM: Prisma") },
+      { p: L(
+        "With Prisma you describe tables in `schema.prisma`, run a migration, and Prisma generates a client whose methods and results are fully typed from that schema. Selecting only some fields even narrows the result type. See the Prisma track for the details.",
+        "กับ Prisma เราอธิบายตารางใน `schema.prisma` รัน migration แล้ว Prisma สร้าง client ที่ method และผลลัพธ์มี type ครบจาก schema นั้น การเลือกแค่บาง field ยัง narrow type ของผลลัพธ์ด้วย รายละเอียดดูได้ในแทร็ก Prisma",
+      )},
+      { code: `// schema.prisma
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  posts     Post[]
+}`, lang: "prisma" },
+      { code: `import { PrismaClient } from "@prisma/client";
+export const prisma = new PrismaClient();          // create once, reuse
+
+const user = await prisma.user.findUnique({
+  where: { email: "ada@x.com" },
+  select: { id: true, name: true },
+});
+// user: { id: number; name: string } | null
+
+await prisma.$transaction(async (tx) => {
+  const u = await tx.user.create({ data: { email: "b@x.com", name: "B" } });
+  await tx.post.create({ data: { title: "Hi", authorId: u.id } });
+});` },
+      { h: L("3. Query builder: Drizzle or Kysely", "3. Query builder: Drizzle หรือ Kysely") },
+      { p: L(
+        "A middle ground: you write something close to SQL in TypeScript, and the result types come from your table definitions. Drizzle is light, SQL-like and serverless-friendly, and it's popular in Next.js projects.",
+        "ทางสายกลาง: เขียนสิ่งที่ใกล้เคียง SQL ใน TypeScript แล้ว type ของผลลัพธ์มาจากการประกาศตาราง Drizzle เบา คล้าย SQL และเหมาะกับ serverless จึงนิยมในโปรเจกต์ Next.js",
+      )},
+      { code: `import { pgTable, serial, text } from "drizzle-orm/pg-core";
+import { eq } from "drizzle-orm";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+});
+
+const rows = await db.select().from(users).where(eq(users.email, email));
+// rows: { id: number; email: string; name: string }[]` },
+      { warn: L(
+        "In dev servers with hot reload (Next.js, `tsx watch`), each reload can create a new client and pool until the database runs out of connections. Store the client on `globalThis` in development so it's reused.",
+        "ใน dev server ที่มี hot reload (Next.js, `tsx watch`) การ reload แต่ละครั้งอาจสร้าง client และ pool ใหม่จน database หมด connection ให้เก็บ client ไว้บน `globalThis` ตอน development เพื่อใช้ซ้ำ",
+      )},
+      { summary: [
+        L("Parse `process.env` with Zod at startup: typed config, fail fast.", "parse `process.env` ด้วย Zod ตอน startup: config มี type และ fail ทันที"),
+        L("`pg`: `pool.query<Row>(sql, [params])`; you declare the row type.", "`pg`: `pool.query<Row>(sql, [params])` เราประกาศ type ของแถวเอง"),
+        L("Prisma generates fully typed queries from `schema.prisma`; Drizzle/Kysely give typed SQL-like builders.", "Prisma สร้าง query ที่มี type ครบจาก `schema.prisma` ส่วน Drizzle/Kysely ให้ builder ที่คล้าย SQL และมี type"),
+        L("Create one client/pool and reuse it (watch out for hot reload).", "สร้าง client/pool ตัวเดียวแล้วใช้ซ้ำ (ระวัง hot reload)"),
+      ]},
+    ],
+  },
+  {
+    title: L("Authentication", "Authentication"),
+    blocks: [
+      { p: L(
+        "The authentication flow is the same in TypeScript as in JavaScript: hash passwords, log in, issue a token or session, protect routes. What TypeScript adds is making the **logged-in user** a typed value: the token payload is validated, `req.user` has a known shape, and routes that need a user can't forget to check. This lesson builds that in Express, then looks at ready-made options.",
+        "ขั้นตอน authentication ใน TypeScript เหมือนกับ JavaScript: hash รหัสผ่าน, login, ออก token หรือ session, ป้องกัน route สิ่งที่ TypeScript เพิ่มคือทำให้ **ผู้ใช้ที่ login แล้ว** เป็นค่าที่มี type: payload ของ token ถูก validate, `req.user` มีรูปร่างที่รู้แน่นอน และ route ที่ต้องการผู้ใช้จะลืมตรวจไม่ได้ บทนี้สร้างสิ่งนั้นใน Express แล้วดูตัวเลือกสำเร็จรูป",
+      )},
+      { h: L("Hashing and signing", "การ hash และการเซ็น") },
+      { p: L(
+        "Hash passwords with **bcrypt** or **argon2** (slow, salted). Sign tokens with **jose**, a modern, fully typed JWT library that works in Node, edge runtimes and the browser. Keep tokens short-lived.",
+        "hash รหัสผ่านด้วย **bcrypt** หรือ **argon2** (ช้าและมี salt) และเซ็น token ด้วย **jose** ซึ่งเป็น library JWT สมัยใหม่ที่มี type ครบ ใช้ได้ทั้ง Node, edge runtime และ browser ให้ token อายุสั้น",
+      )},
+      { code: `import bcrypt from "bcrypt";
+import { SignJWT, jwtVerify } from "jose";
+import { z } from "zod";
+import { env } from "./env";
+
+const secret = new TextEncoder().encode(env.JWT_SECRET);
+
+export const Claims = z.object({
+  sub: z.string(),
+  role: z.enum(["user", "admin"]),
+});
+export type Claims = z.infer<typeof Claims>;
+
+export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
+export const checkPassword = (pw: string, hash: string) => bcrypt.compare(pw, hash);
+
+export function signToken(c: Claims): Promise<string> {
+  return new SignJWT({ role: c.role })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(c.sub)
+    .setExpirationTime("15m")
+    .sign(secret);
+}
+
+export async function verifyToken(token: string): Promise<Claims> {
+  const { payload } = await jwtVerify(token, secret);   // throws if forged or expired
+  return Claims.parse(payload);                         // and check the shape
+}` },
+      { h: L("Adding user to the Request type", "เพิ่ม user เข้าไปใน type ของ Request") },
+      { p: L(
+        "Express's `Request` has no `user` property. Use **declaration merging** to add one: declare the same interface again in a `.d.ts` file, and TypeScript merges the two. Now `req.user` is typed in every handler.",
+        "`Request` ของ Express ไม่มี property `user` ให้ใช้ **declaration merging** เพิ่มเข้าไป: ประกาศ interface เดิมอีกครั้งในไฟล์ `.d.ts` แล้ว TypeScript จะรวมทั้งสองเข้าด้วยกัน ตอนนี้ `req.user` มี type ในทุก handler",
+      )},
+      { code: `// src/types/express.d.ts
+import type { Claims } from "../auth";
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: Claims;
+    }
+  }
+}
+export {};` },
+      { h: L("Middleware that guarantees a user", "Middleware ที่รับประกันว่ามีผู้ใช้") },
+      { code: `import type { RequestHandler } from "express";
+
+export const requireAuth: RequestHandler = async (req, res, next) => {
+  const token = req.headers.authorization?.replace(/^Bearer /, "");
+  if (!token) return res.status(401).json({ error: "login required" });
+  try {
+    req.user = await verifyToken(token);
+    next();
+  } catch {
+    res.status(401).json({ error: "invalid or expired token" });
+  }
+};
+
+export const requireRole = (role: Claims["role"]): RequestHandler => (req, res, next) =>
+  req.user?.role === role ? next() : res.status(403).json({ error: "forbidden" });
+
+app.post("/auth/login", async (req, res) => {
+  const { email, password } = LoginBody.parse(req.body);
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user || !(await checkPassword(password, user.passwordHash)))
+    return res.status(401).json({ error: "invalid email or password" });
+  res.json({ token: await signToken({ sub: String(user.id), role: user.role }) });
+});
+
+app.delete("/posts/:id", requireAuth, requireRole("admin"), deletePost);` },
+      { tip: L(
+        "`req.user` is still optional (`Claims | undefined`) inside handlers, because TypeScript can't see that the middleware ran. Either use `req.user!` right after `requireAuth`, or write a small `authed(handler)` wrapper that passes the user in as a non-optional argument.",
+        "`req.user` ยังเป็น optional (`Claims | undefined`) ใน handler เพราะ TypeScript มองไม่เห็นว่า middleware ทำงานแล้ว จะใช้ `req.user!` ต่อจาก `requireAuth` เลยก็ได้ หรือเขียน wrapper เล็กๆ `authed(handler)` ที่ส่ง user เข้าไปเป็น argument ที่ไม่ใช่ optional",
+      )},
+      { h: L("Ready-made options", "ตัวเลือกสำเร็จรูป") },
+      { list: [
+        L("**Auth.js (NextAuth):** sign in with Google, GitHub, email links; sessions in cookies; built for Next.js.", "**Auth.js (NextAuth):** login ด้วย Google, GitHub, ลิงก์ทางอีเมล เก็บ session ใน cookie ออกแบบมาสำหรับ Next.js"),
+        L("**Better Auth** / **Lucia-style** libraries: TypeScript-first auth you host yourself with your own database.", "library อย่าง **Better Auth** / **แบบ Lucia**: auth ที่ออกแบบมาสำหรับ TypeScript โฮสต์เองด้วย database ของเรา"),
+        L("**Clerk, Auth0, Supabase Auth, Firebase Auth:** hosted services with typed SDKs; least code, monthly cost at scale.", "**Clerk, Auth0, Supabase Auth, Firebase Auth:** บริการที่โฮสต์ให้พร้อม SDK ที่มี type โค้ดน้อยที่สุด แต่มีค่าใช้จ่ายรายเดือนเมื่อขยาย"),
+        L("**Passport.js:** the classic Express middleware with hundreds of login strategies.", "**Passport.js:** middleware คลาสสิกของ Express ที่มี strategy การ login หลายร้อยแบบ"),
+      ]},
+      { summary: [
+        L("bcrypt/argon2 for passwords; `jose` for typed JWT sign/verify.", "ใช้ bcrypt/argon2 กับรหัสผ่าน และ `jose` สำหรับเซ็น/ตรวจ JWT ที่มี type"),
+        L("Validate the token payload with a schema; don't trust it as `any`.", "validate payload ของ token ด้วย schema อย่าเชื่อมันเป็น `any`"),
+        L("Declaration merging adds `user` to Express's `Request` type.", "declaration merging เพิ่ม `user` เข้าไปใน type `Request` ของ Express"),
+        L("For real products, consider Auth.js, Better Auth or a hosted provider.", "สำหรับผลิตภัณฑ์จริง ลองพิจารณา Auth.js, Better Auth หรือ provider ที่โฮสต์ให้"),
+      ]},
+    ],
+  },
+  {
+    title: L("Popular libraries", "Library ยอดนิยม"),
+    blocks: [
+      { p: L(
+        "Most TypeScript projects use the same core set of libraries, chosen because their types are excellent: the compiler can check how you use them. This lesson groups them by job, for both the backend and the frontend, so you can recognise a stack at a glance and pick good defaults.",
+        "โปรเจกต์ TypeScript ส่วนใหญ่ใช้ library ชุดหลักเดียวกัน ที่ถูกเลือกเพราะ type ดีมาก compiler จึงตรวจวิธีที่เราใช้ได้ บทนี้แบ่งตามหน้าที่ทั้งฝั่ง backend และ frontend เพื่อให้ดู stack ออกได้ทันทีและเลือกค่าเริ่มต้นที่ดีได้",
+      )},
+      { h: L("Validation", "Validation") },
+      { list: [
+        L("**Zod:** the standard. Schemas that validate at runtime and infer types. Used by tRPC, React Hook Form, Astro and many more.", "**Zod:** ตัวมาตรฐาน schema ที่ validate ตอน runtime และอนุมาน type ได้ tRPC, React Hook Form, Astro และอื่นๆ อีกมากใช้มัน"),
+        L("**Valibot** (smaller bundles) and **ArkType** (very fast) are alternatives with the same idea.", "**Valibot** (bundle เล็กกว่า) และ **ArkType** (เร็วมาก) เป็นตัวเลือกอื่นที่ใช้แนวคิดเดียวกัน"),
+      ]},
+      { h: L("Backend", "Backend") },
+      { list: [
+        L("**NestJS:** structured framework with decorators and DI, close to Spring Boot.", "**NestJS:** framework ที่มีโครงสร้าง ใช้ decorator และ DI ใกล้เคียง Spring Boot"),
+        L("**Express** + `@types/express`, **Fastify**, **Hono:** lighter HTTP frameworks.", "**Express** + `@types/express`, **Fastify**, **Hono:** HTTP framework ที่เบากว่า"),
+        L("**tRPC:** end-to-end typed API calls between your own frontend and backend.", "**tRPC:** การเรียก API ที่มี type ตลอดเส้นทางระหว่าง frontend และ backend ของเราเอง"),
+        L("**Prisma**, **Drizzle**, **Kysely**, **TypeORM:** typed database access.", "**Prisma**, **Drizzle**, **Kysely**, **TypeORM:** เข้าถึง database แบบมี type"),
+      ]},
+      { code: `// NestJS: looks familiar if you know Spring
+@Controller("users")
+export class UsersController {
+  constructor(private readonly users: UsersService) {}   // injected
+
+  @Get(":id")
+  find(@Param("id") id: string) {
+    return this.users.find(id);
+  }
+}` },
+      { h: L("Frontend", "Frontend") },
+      { list: [
+        L("**React** / **Next.js**, **Angular** (TypeScript by default), **Vue**, **Svelte:** UI frameworks.", "**React** / **Next.js**, **Angular** (ใช้ TypeScript เป็นค่าเริ่มต้น), **Vue**, **Svelte:** UI framework"),
+        L("**TanStack Query:** fetching, caching and refetching server data, with typed results.", "**TanStack Query:** ดึงข้อมูล, cache และดึงซ้ำข้อมูลจาก server พร้อมผลลัพธ์ที่มี type"),
+        L("**React Hook Form** + Zod: forms with typed, validated values.", "**React Hook Form** + Zod: form ที่ค่ามี type และผ่านการ validate"),
+        L("**Zustand:** small global state store. **Tailwind CSS:** utility-first styling.", "**Zustand:** store สำหรับ state กลางขนาดเล็ก ส่วน **Tailwind CSS:** การจัดสไตล์แบบ utility-first"),
+      ]},
+      { h: L("Utilities", "Utility") },
+      { list: [
+        L("**date-fns** or **dayjs:** dates. The new built-in `Temporal` API is arriving in runtimes.", "**date-fns** หรือ **dayjs:** จัดการวันที่ และ API `Temporal` ใหม่ที่มีในตัวกำลังมาถึงใน runtime ต่างๆ"),
+        L("**ts-pattern:** pattern matching with exhaustiveness checks, a cleaner `switch` for unions.", "**ts-pattern:** pattern matching พร้อมการตรวจว่าครบทุกกรณี เป็น `switch` ที่สะอาดกว่าสำหรับ union"),
+        L("**type-fest:** a collection of extra utility types.", "**type-fest:** ชุด utility type เพิ่มเติม"),
+        L("**pino:** structured logging. **ky** / **ofetch:** small typed wrappers around `fetch`.", "**pino:** logging แบบมีโครงสร้าง ส่วน **ky** / **ofetch:** wrapper ขนาดเล็กที่มี type รอบ `fetch`"),
+      ]},
+      { h: L("Tooling", "เครื่องมือ") },
+      { list: [
+        L("**tsc --noEmit:** type-check only (bundlers usually strip types without checking).", "**tsc --noEmit:** ตรวจ type อย่างเดียว (bundler ส่วนใหญ่แค่ลบ type ทิ้งโดยไม่ตรวจ)"),
+        L("**tsx:** run `.ts` files directly in Node. Node 23+ can also strip types natively.", "**tsx:** รันไฟล์ `.ts` ใน Node ได้ตรงๆ และ Node 23+ ลบ type เองได้ด้วย"),
+        L("**Vite** (frontend builds), **tsup** (bundle a library), **Vitest** (tests with the same config as Vite).", "**Vite** (build frontend), **tsup** (bundle library), **Vitest** (เทสต์ด้วย config เดียวกับ Vite)"),
+        L("**ESLint** with **typescript-eslint**, plus **Prettier** or **Biome** for formatting.", "**ESLint** กับ **typescript-eslint** และ **Prettier** หรือ **Biome** สำหรับจัดรูปแบบโค้ด"),
+      ]},
+      { code: `// Vitest: tests are TypeScript too
+import { describe, it, expect } from "vitest";
+import { parseAge } from "./parse";
+
+describe("parseAge", () => {
+  it("rejects negative numbers", () => {
+    expect(parseAge("-1")).toEqual({ ok: false, error: "not a valid age" });
+  });
+});` },
+      { summary: [
+        L("Zod for validation and inferred types.", "Zod สำหรับ validation และ type ที่อนุมานได้"),
+        L("Backend: NestJS (structured) or Express/Fastify/Hono; Prisma/Drizzle for data; tRPC for full-stack types.", "backend: NestJS (มีโครงสร้าง) หรือ Express/Fastify/Hono, Prisma/Drizzle สำหรับข้อมูล และ tRPC สำหรับ type แบบ full-stack"),
+        L("Frontend: React/Next.js, TanStack Query, React Hook Form, Zustand.", "frontend: React/Next.js, TanStack Query, React Hook Form, Zustand"),
+        L("Run `tsc --noEmit` in CI: most tools strip types without checking them.", "รัน `tsc --noEmit` ใน CI เพราะเครื่องมือส่วนใหญ่ลบ type โดยไม่ตรวจ"),
       ]},
     ],
   },
