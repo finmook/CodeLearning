@@ -86,6 +86,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   swarch: { text: "SA", color: "#4f46e5" },
   compsec: { text: "Sec", color: "#0f766e" },
   cppds: { text: "C++", color: "#00599c" },
+  sds: { text: "SDN", color: "#b7410e" },
 };
 
 /** Small coloured monogram tile for a track. */
