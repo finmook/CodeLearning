@@ -13,7 +13,7 @@ export const cloudLessons: Lesson[] = [
       { list: [
         L("**Big question: design a cloud for the TCAS1 admission system.** Read *How to design a cloud system*, *Cloud building blocks and trade-offs*, then the worked answer in *Case study: TCAS1 admission system*.", "**ข้อใหญ่: ออกแบบ cloud สำหรับระบบรับนิสิต TCAS1** อ่าน *วิธีออกแบบระบบบน cloud*, *ส่วนประกอบของ cloud และข้อแลกเปลี่ยน* แล้วดูคำตอบตัวอย่างใน *กรณีศึกษา: ระบบรับสมัคร TCAS1*"),
         L("**Virtualization, and can containers replace it?** See *Virtualization and containers*.", "**Virtualization และใช้ container แทนได้ไหม?** ดู *Virtualization และ container*"),
-        L("**SDN properties and their benefits in the cloud.** See *SDN in the cloud*, plus the first three lessons of this track.", "**คุณสมบัติของ SDN และประโยชน์ใน cloud** ดู *SDN ใน cloud* และสามบทแรกของแทร็กนี้"),
+        L("**SDN properties and their benefits in the cloud.** See *SDN in the cloud*, plus the first three SDN lessons of the second half.", "**คุณสมบัติของ SDN และประโยชน์ใน cloud** ดู *SDN ใน cloud* และสามบทแรกของ SDN ในครึ่งหลัง"),
       ]},
       { h: L("Part 2", "Part 2") },
       { list: [
