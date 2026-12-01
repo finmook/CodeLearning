@@ -54,6 +54,19 @@ resource "docker_container" "nginx" {
 terraform plan      # diff desired (.tf) vs current (state) → show what will change
 terraform apply     # make the changes; record them in terraform.tfstate
 terraform destroy   # delete everything this configuration manages`, lang: "bash" },
+      { code: `*.tf ──▶ Terraform Core ──▶ provider plugins ──▶ platform APIs (Docker, AWS, GCP, K8s, GitHub…)
+              │
+              └── terraform.tfstate: record of what Terraform manages
+
+reference patterns
+  var.name                    input variable
+  local.name                  local value
+  data.TYPE.NAME.attr         data source result      e.g. data.aws_ami.latest_ubuntu.id
+  TYPE.NAME.attr              managed resource attr   e.g. docker_image.nginx.image_id`, lang: "text" },
+      { p: L(
+        "A reference such as `docker_image.nginx.image_id` also creates an **implicit dependency**: Terraform knows the image must exist before the container. A **module** is a reusable directory of `.tf` files; the working directory is the **root module**, and it can call **child modules** from local paths or registries.",
+        "การอ้างอิงอย่าง `docker_image.nginx.image_id` สร้าง **dependency โดยนัย** ด้วย: Terraform รู้ว่าต้องมี image ก่อน container **module** คือ directory ของไฟล์ `.tf` ที่นำกลับมาใช้ได้ directory ที่ทำงานอยู่คือ **root module** และเรียก **child module** จาก path ในเครื่องหรือจาก registry ได้",
+      )},
       { p: L(
         "Terraform remembers what it created in the **state file** (`terraform.tfstate`). `plan` compares the configuration with that state, so running `apply` twice with no changes does nothing: it is declarative and idempotent.",
         "Terraform จำสิ่งที่สร้างไว้ใน **state file** (`terraform.tfstate`) `plan` เทียบ configuration กับ state นั้น การรัน `apply` สองครั้งโดยไม่มีการเปลี่ยนจึงไม่ทำอะไร มันเป็นแบบ declarative และ idempotent",
@@ -102,10 +115,25 @@ webservers:
   hosts:
     pacific:
     atlantic:`, lang: "yaml" },
-      { code: `# ad-hoc: ansible <pattern> -m <module> -a "<args>"
-ansible all -m ansible.builtin.ping
+      { code: `pip install ansible && ansible --version
+ansible-config init --disabled > ~/ansible/ansible.cfg
+ln -s ~/ansible/ansible.cfg ~/.ansible.cfg
+#   [defaults]
+#   inventory = ~/ansible/inventory
+# (in the inventory, each host can also set ansible_python_interpreter: /usr/bin/python3)
+
+# ad-hoc: ansible <pattern> -m <module> -a "<args>"   (one-off; playbooks are for repeatable work)
+ansible all -m ping
+ansible webservers -a "/bin/echo hello" --limit pacific     # --limit narrows the targets
 ansible webservers -m ansible.builtin.apt -a "name=nginx state=latest" --become
 ansible-playbook nginx_install.yaml`, lang: "bash" },
+      { code: `module                     purpose                     common params
+ansible.builtin.apt        apt packages                name, state, update_cache, upgrade
+ansible.builtin.service    control services            name, state, enabled
+ansible.builtin.file       files and their properties  path, mode, src, dest, state (absent, directory, link)
+ansible.builtin.copy       copy files to managed nodes src, dest, force
+ansible.builtin.debug      print messages / variables  msg, var, verbosity
+also: command, shell, cron (system) · setup (gather host facts) · ping, wait_for`, lang: "text" },
       { code: `- hosts: webservers
   become: yes                       # sudo
   tasks:
@@ -177,6 +205,7 @@ together: Terraform creates instances → passes their IPs/secrets →
       { list: [
         L("**Declarative configuration:** YAML/JSON manifests describe the **desired state**; K8s' job is to make the actual state match. Imperative = 'run A, run B, run C'; declarative = 'replicas = 3'. Keeping manifests in source control is Infrastructure as Code (GitOps-ready).", "**Declarative configuration:** manifest YAML/JSON บรรยาย **สถานะที่ต้องการ** หน้าที่ของ K8s คือทำให้สถานะจริงตรงกัน imperative = 'รัน A, รัน B, รัน C' ส่วน declarative = 'replicas = 3' การเก็บ manifest ใน source control ก็คือ Infrastructure as Code (พร้อมสำหรับ GitOps)"),
         L("**Self-healing:** 'I want 3 healthy redis instances' → K8s keeps 3 running; when one dies, it starts a replacement.", "**Self-healing:** 'อยากได้ redis ที่ปกติ 3 ตัว' → K8s รักษาให้มี 3 ตัวเสมอ ถ้าตัวหนึ่งตาย มันจะสร้างตัวใหม่แทน"),
+        L("Exam phrase: Kubernetes is a **reconciliation system**. Controllers keep comparing the desired state with the actual state and act until they match.", "วลีสำหรับข้อสอบ: Kubernetes คือ **ระบบ reconciliation** controller เทียบสถานะที่ต้องการกับสถานะจริงอยู่ตลอด และลงมือจนกว่าจะตรงกัน"),
         L("**Immutable infrastructure:** you don't modify a running resource; a change produces a new image/object. This gives versioning and makes rollback, scaling and self-healing easy.", "**Immutable infrastructure:** ไม่แก้ resource ที่กำลังรัน การเปลี่ยนจะได้ image/object ใหม่ ทำให้มี version และ rollback, scale และ self-heal ได้ง่าย"),
         L("**Decoupled and scalable:** built-in service discovery, native load balancing, dynamic scaling, seamless upgrade and rollback.", "**แยกส่วนและขยายได้:** มี service discovery ในตัว load balancing ในตัว ขยายได้แบบ dynamic อัปเกรดและ rollback ได้ไม่สะดุด"),
       ]},
@@ -203,8 +232,8 @@ together: Terraform creates instances → passes their IPs/secrets →
       ]},
       { h: L("kubectl", "kubectl") },
       { p: L(
-        "`kubectl` is the CLI. It reads cluster, user and context from a **kubeconfig** (`$HOME/.kube/config`, the `KUBECONFIG` variable, or `--kubeconfig`) and sends requests to the API server, which authenticates, authorizes and validates them. A **context** = cluster + user + default namespace; check it before anything destructive.",
-        "`kubectl` คือ CLI มันอ่าน cluster, user และ context จาก **kubeconfig** (`$HOME/.kube/config`, ตัวแปร `KUBECONFIG` หรือ `--kubeconfig`) แล้วส่ง request ไปที่ API server ซึ่งตรวจตัวตน ตรวจสิทธิ์ และตรวจความถูกต้อง **context** = cluster + user + namespace เริ่มต้น ตรวจให้ดีก่อนรันคำสั่งที่ทำลายของ",
+        "`kubectl` is the CLI. It reads cluster, user and context from a **kubeconfig** (`$HOME/.kube/config`, the `KUBECONFIG` variable, or `--kubeconfig`) and sends requests to the API server, which authenticates, authorizes and validates them. A **context** = cluster + user + default namespace. A context points to **one** cluster, but one cluster can appear in several contexts. Check the current context before anything destructive.",
+        "`kubectl` คือ CLI มันอ่าน cluster, user และ context จาก **kubeconfig** (`$HOME/.kube/config`, ตัวแปร `KUBECONFIG` หรือ `--kubeconfig`) แล้วส่ง request ไปที่ API server ซึ่งตรวจตัวตน ตรวจสิทธิ์ และตรวจความถูกต้อง **context** = cluster + user + namespace เริ่มต้น context หนึ่งชี้ไปที่ cluster **เดียว** แต่ cluster หนึ่งอยู่ในหลาย context ได้ ตรวจ context ปัจจุบันให้ดีก่อนรันคำสั่งที่ทำลายของ",
       )},
       { code: `# discover        get, api-resources, explain
 # understand      describe, events, logs
@@ -235,11 +264,21 @@ spec:
       resources:
         requests: { cpu: 500m, memory: 128Mi }   # guides the scheduler's placement
         limits:   { cpu: "1",  memory: 256Mi }   # hard maximum
+      volumeMounts:
+        - { mountPath: /data, name: kuard-data }
       readinessProbe:
         httpGet: { path: /ready, port: 8080 }
+        initialDelaySeconds: 30
+        periodSeconds: 10
       livenessProbe:
         httpGet: { path: /healthy, port: 8080 }
-        initialDelaySeconds: 5`, lang: "yaml", label: "kuard-pod.yaml" },
+        initialDelaySeconds: 5     # wait before the first check
+        timeoutSeconds: 1          # each check must answer within 1 s
+        periodSeconds: 10          # check every 10 s
+        failureThreshold: 3        # 3 failures in a row → restart
+  volumes:
+    - name: kuard-data
+      nfs: { server: my.nfs.server.local, path: "/exports" }   # remote disk; separate from CPU/memory`, lang: "yaml", label: "kuard-pod.yaml" },
       { code: `kubectl apply -f kuard-pod.yaml      # declarative: create or update to match the file
 kubectl describe pod kuard
 kubectl delete -f kuard-pod.yaml`, lang: "bash" },
@@ -254,7 +293,7 @@ livenessProbe   is the container stuck?                           fail → conta
       )},
       { h: L("Labels and annotations", "Label และ annotation") },
       { p: L(
-        "**Labels** are key/value tags on objects (`app=kuard`, `ver=2`, `env=prod`) used to **select** groups: `kubectl get pods --selector app=kuard,ver=2`. Deployments and Services find their pods through label selectors. **Annotations** are also key/value, but are notes for tools and admins, not for selecting.",
+        "**Labels** are key/value tags on objects (`app=kuard`, `ver=2`, `env=prod`) used to **select** groups: `kubectl run kuard-prod --image=… --labels 'env=prod,app=kuard'`, `kubectl get pods --show-labels`, `kubectl get pods --selector 'env=prod'` (or `-l`), `kubectl delete pods --selector 'app=kuard'`. Deployments and Services find their pods through label selectors. **Annotations** are also key/value, but are notes for tools and admins, not for selecting.",
         "**Label** คือแท็ก key/value บน object (`app=kuard`, `ver=2`, `env=prod`) ใช้ **เลือก** กลุ่ม: `kubectl get pods --selector app=kuard,ver=2` Deployment และ Service หา pod ของตัวเองผ่าน label selector ส่วน **annotation** ก็เป็น key/value เช่นกัน แต่เป็นบันทึกสำหรับเครื่องมือและผู้ดูแล ไม่ได้ใช้เลือก",
       )},
       { summary: [
@@ -308,8 +347,8 @@ kubectl rollout undo deployment/kuard       # back to blue`, lang: "bash" },
       ]},
       { h: L("Service", "Service") },
       { p: L(
-        "A **Service** is an abstraction for a logical set of pods (chosen by a **label selector**) and a policy to reach them. It provides a durable **cluster IP and DNS name** and load-balances across the matching pods. Pods with the same label from different deployments can sit behind one service.",
-        "**Service** คือ abstraction ของกลุ่ม pod เชิงตรรกะ (เลือกด้วย **label selector**) พร้อมวิธีเข้าถึง มันให้ **cluster IP และชื่อ DNS** ที่คงที่ และกระจายโหลดไปยัง pod ที่ตรงเงื่อนไข pod ที่มี label เดียวกันจากคนละ deployment ก็อยู่หลัง service เดียวกันได้",
+        "A **Service** is an abstraction for a logical set of pods (chosen by a **label selector**) and a policy to reach them. It provides a durable **cluster IP and DNS name** and load-balances across the matching pods. Pods with the same label from different deployments can sit behind one service. The service's **endpoints** are the current Pod IP:port pairs behind it; when you scale, the endpoint list changes but the service address doesn't (`kubectl describe service kuard`).",
+        "**Service** คือ abstraction ของกลุ่ม pod เชิงตรรกะ (เลือกด้วย **label selector**) พร้อมวิธีเข้าถึง มันให้ **cluster IP และชื่อ DNS** ที่คงที่ และกระจายโหลดไปยัง pod ที่ตรงเงื่อนไข pod ที่มี label เดียวกันจากคนละ deployment ก็อยู่หลัง service เดียวกันได้ **endpoint** ของ service คือคู่ IP:port ของ pod ที่อยู่ข้างหลังในขณะนั้น เมื่อ scale รายการ endpoint จะเปลี่ยนแต่ที่อยู่ของ service ไม่เปลี่ยน (`kubectl describe service kuard`)",
       )},
       { code: `apiVersion: v1
 kind: Service
@@ -440,6 +479,22 @@ simpler DevOps: automated tests, CD        complex design, testing and deploymen
         "Problem: how does todo reach Redis? Put them on a user-defined network; then todo uses `redis:6379` by name, and Redis needs no published port at all. Compose does this by default: all services join the project's network, use **service names** (not IPs) and **container ports**; publish a host port only for traffic coming from outside.",
         "ปัญหา: todo จะเข้าถึง Redis ได้อย่างไร? ให้อยู่บน user-defined network เดียวกัน todo ก็ใช้ `redis:6379` ด้วยชื่อได้ และ Redis ไม่ต้อง publish port เลย Compose ทำแบบนี้ให้อยู่แล้ว: ทุก service เข้า network ของ project ใช้ **ชื่อ service** (ไม่ใช่ IP) และ **port ของ container** และ publish port ของ host เฉพาะ traffic ที่มาจากภายนอก",
       )},
+      { code: `git clone https://github.com/natawutn/todo.git && cd todo
+git tag                        # list releases
+git checkout release-1.3       # check out the release BEFORE building the image
+docker build -t todo:release-1 .
+docker run -d --rm --name todo -p 8000:8000 todo:release-1
+curl http://localhost:8000     # test the REST API (or use Postman)
+docker logs -f todo`, lang: "bash" },
+      { code: `# todo service (Python / FastAPI)          # todo webapp (JavaScript / Node.js)
+FROM python:3.7-buster                      FROM node:16-alpine
+WORKDIR /root                               RUN apk update && apk add git
+COPY . /root/todo                           COPY . /root/todo-webapp
+WORKDIR /root/todo                          WORKDIR /root/todo-webapp
+RUN pip install -r requirements.txt         RUN yarn install
+EXPOSE 8000                                 EXPOSE 3000
+CMD python -m uvicorn --host=0.0.0.0 \\      ENV TODO_ENDPOINT http://todo:8000/
+    --port=8000 --reload todo.main:app      CMD yarn start`, lang: "text" },
       { code: `docker network create todo-net
 docker run -d --rm --name redis --network todo-net redis
 docker run -d --rm --name todo  --network todo-net -e REDIS_HOST=redis -p 8000:8000 todo:release-2
@@ -469,6 +524,18 @@ docker run -d --rm --name webapp --network todo-net -p 3000:3000 todo-webapp:rel
         proxy_pass http://notification:9000/;
     }
 }`, lang: "text", label: "api.conf (nginx as a simple API gateway)" },
+      { code: `FROM nginx
+COPY api.conf /etc/nginx/conf.d
+ENTRYPOINT ["/docker-entrypoint.sh"]
+EXPOSE 8000
+STOPSIGNAL SIGTERM
+CMD ["nginx", "-g", "daemon off;"]     # keep nginx in the foreground so the container stays up`, lang: "dockerfile", label: "gateway Dockerfile" },
+      { code: `docker network create todo-net
+docker run -d --rm --name redis --network todo-net redis
+docker run -d -t --rm --name notification --network todo-net -e REDIS_HOST=redis todo-notification:release-1.1
+docker run -d --rm --name todo --network todo-net -e REDIS_HOST=redis -e NOTIFICATION_HOST=notification todo:release-3
+docker run -d --rm --name api --network todo-net -p 8000:8000 api        # only the gateway is published
+docker run -d -t --rm --name webapp --network todo-net -p 3000:3000 todo-webapp:release-3.1`, lang: "bash" },
       { h: L("Service discovery", "Service discovery") },
       { p: L(
         "In the cloud, instances come and go and their addresses change, so endpoints are hard to find. A **service registry** keeps the current list of instances.",
@@ -487,6 +554,100 @@ docker run -d --rm --name webapp --network todo-net -p 3000:3000 todo-webapp:rel
         L("Microservices: loosely coupled, fine-grained, lightweight protocols, platform independent, one business capability each.", "microservice: ผูกกันหลวม ขนาดเล็ก protocol เบา ไม่ผูก platform หนึ่งความสามารถทางธุรกิจต่อ service"),
         L("Why containers not VMs: isolation, lightweight, easy scaling, fast boot, declarative ops.", "ทำไม container ไม่ใช่ VM: แยกกันได้, เบา, ขยายง่าย, boot เร็ว, ดูแลแบบ declarative"),
         L("API gateway = façade: routing, load balancing, rate limiting, auth. Discovery: client-side vs server-side.", "API gateway = façade: route, กระจายโหลด, rate limit, auth. discovery: client-side กับ server-side"),
+      ]},
+    ],
+  },
+  {
+    section: PART1,
+    title: L("First-half exam review", "ทบทวนก่อนสอบครึ่งแรก"),
+    blocks: [
+      { p: L(
+        "A one-lesson revision of everything above: what each file does, the five command chains, the comparisons that show up most, the keywords each question type wants, and a self-test with short answers.",
+        "ทบทวนทุกอย่างข้างบนในบทเดียว: ไฟล์แต่ละตัวทำอะไร, chain ของคำสั่งห้าแบบ, คู่เปรียบเทียบที่ออกบ่อย, keyword ที่แต่ละแบบคำถามต้องการ และแบบทดสอบตัวเองพร้อมคำตอบสั้นๆ",
+      )},
+      { h: L("Which file is which?", "ไฟล์ไหนทำอะไร?") },
+      { code: `Dockerfile                    how to build ONE image
+compose.yml / compose.yaml    how multiple Docker services run together (one host)
+*.yaml (Kubernetes manifest)  desired state of a Pod / Deployment / Service / Ingress
+api.conf                      nginx reverse-proxy / API-gateway routes
+main.tf, *.tf                 Terraform infrastructure configuration
+terraform.tfstate             Terraform's record of the resources it manages
+ansible.cfg                   Ansible configuration (e.g. inventory path)
+inventory / inventory.yml     Ansible managed hosts and groups
+playbook.yml                  Ansible repeatable automation tasks
+prometheus.yml                Prometheus scrape targets and interval`, lang: "text" },
+      { h: L("The five execution chains", "chain การทำงานห้าแบบ") },
+      { code: `Docker      Dockerfile → docker build → image → docker run → container
+Compose     compose.yml → docker compose up -d → multi-container app
+Kubernetes  manifest.yaml → kubectl apply -f → API server → scheduler/controllers
+            → kubelet runs pods on nodes;  Deployment → Pods → Service → Ingress
+Terraform   *.tf → terraform init → plan → apply → state
+Ansible     inventory + playbook.yml → ansible-playbook → SSH → managed nodes`, lang: "text" },
+      { p: L(
+        "Ownership: Docker builds and runs one container, Compose wires a few on one host, Kubernetes runs many across hosts, Terraform creates the infrastructure, Ansible configures it. DevOps is the delivery culture around all of them; GitOps keeps the declarative source in Git and automates convergence.",
+        "ใครรับผิดชอบอะไร: Docker build และรัน container ตัวเดียว, Compose ต่อหลายตัวบนเครื่องเดียว, Kubernetes รันจำนวนมากข้ามหลายเครื่อง, Terraform สร้างโครงสร้างพื้นฐาน, Ansible ตั้งค่าบนโครงสร้างนั้น ส่วน DevOps คือวัฒนธรรมการส่งมอบที่ครอบทั้งหมด และ GitOps เก็บ source แบบ declarative ไว้ใน Git แล้ว automate ให้ระบบตรงตามนั้น",
+      )},
+      { h: L("High-yield comparisons", "คู่เปรียบเทียบที่ออกบ่อย") },
+      { code: `VM vs container              guest OS per VM vs shared host kernel → less overhead
+image vs container           immutable template vs running instance + writable layer
+namespace vs cgroup          what a process can SEE vs how much it can USE
+cpu.max vs cpu.weight        hard maximum vs share under contention
+run vs exec                  new container vs new process in an existing one
+stop vs kill                 SIGTERM + 10 s grace vs immediate
+bind mount vs volume         host path you choose vs Docker-managed (recommended)
+default vs user bridge       IP only vs built-in DNS by name
+container IP vs -p           internal networking vs host/external access
+EXPOSE / expose vs -p/ports  documentation / internal vs published on the host
+CMD vs ENTRYPOINT            replaced by run args vs run args appended
+compose stop vs down         keep containers vs remove containers + networks
+depends_on vs healthy        started vs ready
+Compose vs Kubernetes        one host vs cluster with scheduling and self-healing
+provisioning vs config mgmt  create resources (Terraform) vs configure them (Ansible)
+count vs for_each            an integer vs a map/set
+ad-hoc vs playbook           one-off command vs repeatable YAML automation
+imperative vs declarative    run A, B, C vs replicas = 3
+Pod vs Deployment            runs the workload vs keeps N replicas, scales, rolls out
+Deployment vs Service        manages pods vs stable address for pods
+readiness vs liveness        gets traffic? vs restart?
+Deployment vs StatefulSet    stateless vs stable identity, order, storage
+Deployment vs Job            long-running vs runs to completion
+monolith vs microservices    simple, fast, one unit vs independent deploy/scale, more complexity
+client- vs server-side disc. client queries registry vs router queries registry
+traditional net vs SDN       control in every router vs logically centralized controller
+manual deploy vs orchestr.   human command sequence vs declarative, automated
+owned infra vs cloud         fixed capital vs on-demand service`, lang: "text" },
+      { h: L("Question trigger → answer keywords", "คำถาม → keyword ที่ต้องมีในคำตอบ") },
+      { code: `What is SDS?          software-defined infra; decouple HW/SW; automation; repeatable;
+                      version / test / rollback
+Why DevOps?           shorter dev-to-ops cycle; collaboration, IaC, automation, monitoring
+Why cloud?            rent vs buy; on demand; dynamic scaling; API-based provisioning
+Why containers?       package app + deps; consistency; portability; less overhead than VM
+Why orchestration?    dependencies, versions, environments, ordered steps, testing, rollback
+Why Kubernetes over   desired state across many nodes: scheduling, self-healing, scaling,
+  Compose?            stable networking, rollouts
+Why SDN?              separate control/data planes; centralized programming; flexible mgmt
+Why IaC?              machine-readable desired state + version control, rollback, tests, docs
+Why containers for    isolation, lightweight, easy scaling, fast boot, declarative ops
+  microservices?`, lang: "text" },
+      { h: L("Self-test", "แบบทดสอบตัวเอง") },
+      { list: [
+        L("**Why can SDS enable DevOps better than hand-managed infrastructure?** Infrastructure becomes programmable, so it can be automated, versioned, repeated, tested and rolled back across environments.", "**ทำไม SDS ช่วย DevOps ได้ดีกว่าโครงสร้างพื้นฐานที่ดูแลด้วยมือ?** โครงสร้างพื้นฐานเขียนโปรแกรมได้ จึง automate มี version ทำซ้ำ ทดสอบ และ roll back ข้าม environment ได้"),
+        L("**Why do containers fix 'works on my machine'?** Code, dependencies and runtime are packaged into one image that runs the same everywhere.", "**ทำไม container แก้ปัญหา 'บนเครื่องผมรันได้'?** โค้ด dependency และ runtime ถูกแพ็กใน image เดียวที่รันเหมือนกันทุกที่"),
+        L("**Hypervisor vs container runtime?** A hypervisor creates and manages VMs with their own OS; a container runtime creates and manages containers that share the host OS kernel.", "**hypervisor กับ container runtime ต่างกันอย่างไร?** hypervisor สร้างและจัดการ VM ที่มี OS ของตัวเอง ส่วน container runtime สร้างและจัดการ container ที่ใช้ kernel ของ host ร่วมกัน"),
+        L("**Why can `top` be PID 1 in a container but PID 4567 on the host?** It's one process seen through two PID namespaces.", "**ทำไม `top` เป็น PID 1 ใน container แต่เป็น PID 4567 บน host?** เป็น process เดียวที่ถูกมองผ่าน PID namespace สองชุด"),
+        L("**What does `docker run` do if the image is missing?** Check locally → pull from the registry → create the container → start its command.", "**`docker run` ทำอะไรถ้าไม่มี image?** เช็กในเครื่อง → pull จาก registry → สร้าง container → เริ่มคำสั่ง"),
+        L("**Why does Grafana need a volume?** Its dashboard database in `/var/lib/grafana` must survive the container being removed.", "**ทำไม Grafana ต้องใช้ volume?** database ของ dashboard ใน `/var/lib/grafana` ต้องอยู่รอดแม้ container ถูกลบ"),
+        L("**Why isn't Compose enough for many hosts?** Its networks and management are single-host; a bridge network on one host doesn't connect to one on another, so you'd wire IPs by hand.", "**ทำไม Compose ไม่พอสำหรับหลายเครื่อง?** network และการจัดการของมันอยู่ในเครื่องเดียว bridge network บนเครื่องหนึ่งไม่เชื่อมกับอีกเครื่อง จึงต้องต่อ IP เอง"),
+        L("**Two reasons orchestration reduces errors?** It captures dependencies and configuration in a file, and replaces error-prone, ordered manual steps with automation.", "**สองเหตุผลที่ orchestration ลดความผิดพลาด?** มันเก็บ dependency และ configuration ไว้ในไฟล์ และแทนขั้นตอนทำมือที่ต้องเรียงลำดับและผิดง่ายด้วย automation"),
+        L("**Is 'agentless' the same as 'no prerequisites'?** No. Managed nodes still need SSH access and usually Python.", "**'agentless' แปลว่า 'ไม่ต้องเตรียมอะไรเลย' หรือเปล่า?** ไม่ใช่ managed node ยังต้องมี SSH และมักต้องมี Python"),
+        L("**What is Terraform state for?** It tracks the managed infrastructure so `plan` can compare configuration with reality.", "**Terraform state มีไว้ทำอะไร?** เก็บรายการโครงสร้างพื้นฐานที่จัดการอยู่ เพื่อให้ `plan` เทียบ configuration กับของจริงได้"),
+        L("**Same-pod vs different-pod communication?** Same pod: `localhost:<port>`. Different pods: the Service DNS name, e.g. `svc_b:9000`.", "**การสื่อสารใน pod เดียวกันกับคนละ pod?** pod เดียวกัน: `localhost:<port>` คนละ pod: ชื่อ DNS ของ Service เช่น `svc_b:9000`"),
+        L("**Why is IP called the thin waist?** Many protocols sit above and below it, but IP is the one network-layer protocol every Internet device implements.", "**ทำไม IP ถึงเรียกว่า thin waist?** มี protocol มากมายอยู่ด้านบนและด้านล่าง แต่ IP เป็น protocol ชั้น network ตัวเดียวที่ทุกอุปกรณ์บน Internet ต้องรองรับ"),
+      ]},
+      { summary: [
+        L("Know which file does what and the five chains: Docker, Compose, Kubernetes, Terraform, Ansible.", "รู้ว่าไฟล์ไหนทำอะไร และ chain ห้าแบบ: Docker, Compose, Kubernetes, Terraform, Ansible"),
+        L("Most marks come from comparisons: say the one difference that matters.", "คะแนนส่วนใหญ่มาจากการเปรียบเทียบ: บอกความต่างข้อเดียวที่สำคัญ"),
+        L("Answer 'why' questions with the keyword list for that topic.", "ตอบคำถาม 'ทำไม' ด้วยรายการ keyword ของหัวข้อนั้น"),
       ]},
     ],
   },

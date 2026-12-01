@@ -26,6 +26,20 @@ physical resources: compute, disk   Software-Defined Storage`, lang: "text" },
         L("Borrow software-engineering practice: **automation**, consistent repeatable routines, and **versioning, testing and roll-back** of infrastructure just like code.", "ยืมแนวปฏิบัติจาก software engineering: **automation**, ขั้นตอนที่ทำซ้ำได้เหมือนเดิม และ **versioning, testing และ roll-back** ของโครงสร้างพื้นฐานเหมือนโค้ด"),
         L("Benefits: simpler to automate and optimise; flexibility, agility and scalability; interoperability; smarter software-based innovation on heterogeneous hardware.", "ประโยชน์: automate และ optimise ง่ายขึ้น ยืดหยุ่น คล่องตัว ขยายได้ ทำงานร่วมกันได้ และสร้างนวัตกรรมด้วยซอฟต์แวร์บน hardware ที่หลากหลาย"),
       ]},
+      { tip: L(
+        "Memory line: **SDS = infrastructure behaves like software**: define it in software, automate it, version it, test it, roll it back.",
+        "จำง่ายๆ: **SDS = โครงสร้างพื้นฐานทำตัวเหมือนซอฟต์แวร์**: นิยามด้วยซอฟต์แวร์ automate มี version ทดสอบ และ roll back ได้",
+      )},
+      { h: L("The foundational layers", "ชั้นพื้นฐาน") },
+      { p: L(
+        "The lecture also draws a software-defined environment as five layers, each one abstracting and coordinating the layer below:",
+        "สไลด์ยังวาด environment แบบ software-defined เป็นห้าชั้น แต่ละชั้นซ่อนรายละเอียดและประสานงานชั้นที่อยู่ล่างลงไป:",
+      )},
+      { code: `Orchestration   coordinates deployment, scaling and operation across the system
+Services        application / service components built from containers
+Containers      apps + dependencies packaged as isolated runnable units
+Resources       physical or virtual compute infrastructure
+Connectivity    network connectivity among the resources`, lang: "text" },
       { h: L("DevOps", "DevOps") },
       { p: L(
         "**DevOps** aims to shorten the cycle from development to operations while keeping quality high. The IEEE P2675 standard defines it as principles and practices that emphasise collaboration and communication between development, IT operations and the other stakeholders of a system's life cycle.",
@@ -48,6 +62,10 @@ physical resources: compute, disk   Software-Defined Storage`, lang: "text" },
         L("**Continuous deployment:** the pipeline goes all the way to production with no manual step.", "**Continuous deployment:** pipeline ไปถึง production เลยโดยไม่มีขั้นตอนทำมือ"),
       ]},
       { p: L(
+        "Think of increasing automation scope: **CI < continuous delivery < continuous deployment**. The DevOps loop is plan → code → build → test → release → deploy → operate → monitor → feedback, and the lecture also stresses tackling deployment architecture **early** and automating **as early as possible**. Typical toolchain: Git/GitHub (version control), Docker/Docker Hub (images), Jenkins (CI/CD pipelines), Terraform and Ansible (IaC), Prometheus (monitoring), and Docker, Kubernetes, VMware or Linux underneath.",
+        "มองเป็นขอบเขตของ automation ที่กว้างขึ้นเรื่อยๆ: **CI < continuous delivery < continuous deployment** วงจร DevOps คือ plan → code → build → test → release → deploy → operate → monitor → feedback และสไลด์ย้ำให้คิดเรื่องสถาปัตยกรรมการ deploy **ตั้งแต่เนิ่นๆ** และ automate **ให้เร็วที่สุด** เครื่องมือที่ใช้กันทั่วไป: Git/GitHub (version control), Docker/Docker Hub (image), Jenkins (pipeline CI/CD), Terraform และ Ansible (IaC), Prometheus (monitoring) และมี Docker, Kubernetes, VMware หรือ Linux อยู่ข้างใต้",
+      )},
+      { p: L(
         "Benefits listed in the lecture: fewer deployment errors, less time to deploy and to fix found errors, repeatable steps, a pipeline and app that are always available, more time for innovation, responsiveness to business needs, traceability, stability and quality, and continuous feedback.",
         "ประโยชน์ตามสไลด์: deploy ผิดน้อยลง ใช้เวลา deploy และแก้บั๊กน้อยลง ขั้นตอนทำซ้ำได้ pipeline และแอปพร้อมใช้ตลอด มีเวลาสร้างนวัตกรรมมากขึ้น ตอบสนองธุรกิจได้เร็ว ตรวจย้อนได้ เสถียรและมีคุณภาพ และได้ feedback ต่อเนื่อง",
       )},
@@ -62,12 +80,35 @@ physical resources: compute, disk   Software-Defined Storage`, lang: "text" },
         "If your app suddenly becomes huge you need a cluster, then a data center; if demand then drops, that hardware is wasted. Cloud computing turns IT **from a product into a service**: rent instead of buy, scale resources in minutes, request and release them through a simple API, and hand off part of the infrastructure management. An EC2 request is just an API call that describes a machine.",
         "ถ้าแอปโตเร็วมากก็ต้องมี cluster แล้วก็ data center แต่ถ้าความต้องการลดลง hardware ก็สูญเปล่า cloud computing เปลี่ยน IT **จากสินค้าเป็นบริการ**: เช่าแทนซื้อ ขยายทรัพยากรได้ในไม่กี่นาที ขอและคืนผ่าน API ง่ายๆ และโยนงานดูแลโครงสร้างพื้นฐานบางส่วนออกไป การขอ EC2 ก็แค่เรียก API ที่บรรยายเครื่องที่ต้องการ",
       )},
+      { code: `Deconstructing an EC2 request
+1. user requests a machine (image, size, access rules) through the API
+2. cloud manager processes the request
+3. cloud manager chooses a physical server
+4. hypervisor creates the VM, copies the image, boots it with the parameters
+5. hypervisor reports the instance is running
+6. cloud manager starts monitoring and billing
+7. user receives the instance details (ID, IP)`, lang: "text" },
+      { p: L(
+        "From the user's side: instead of buying hardware, connecting it to the network and managing hardware, network and app yourself, the infrastructure is **provided as a service** and you focus on building and managing the application. **Elasticity** fixes the mismatch between changing demand and fixed capacity.",
+        "จากมุมผู้ใช้: แทนที่จะซื้อ hardware ต่อเข้าเครือข่าย แล้วดูแลทั้ง hardware เครือข่าย และแอปเอง โครงสร้างพื้นฐานถูก **ให้บริการแบบ service** เราจึงโฟกัสที่การสร้างและดูแลแอป **Elasticity** แก้ปัญหาความต้องการที่เปลี่ยนไปเรื่อยๆ ไม่ตรงกับ capacity ที่ตายตัว",
+      )},
       { code: `               Virtualized         Container           Multi-tenant container
 abstract HW    yes                 yes                 yes
 portable       yes                 yes                 yes
 self-contained yes                 yes                 yes
 extra          isolated            less overhead       isolated from others,
                                                        resources shared in one org`, lang: "text" },
+      { p: L(
+        "**Multi-tenant virtualized container deployment** puts a container runtime inside each tenant's VM: VM-level isolation **between** tenants, container-level resource sharing **within** one organization.",
+        "**Multi-tenant virtualized container deployment** วาง container runtime ไว้ใน VM ของผู้เช่าแต่ละราย: แยกกันระดับ VM **ระหว่าง** ผู้เช่า และแชร์ทรัพยากรระดับ container **ภายใน** องค์กรเดียวกัน",
+      )},
+      { h: L("Containerized app workflow", "Workflow ของแอปที่เป็น container") },
+      { code: `Dockerfile ──build──▶ image ──run──▶ container
+
+1. code the app                 5. run the containers / Compose app
+2. write Dockerfile(s)          6. test the app or microservices
+3. build images                 7. push changes, keep developing
+4. define multi-container services (compose.yaml)`, lang: "text" },
       { h: L("Why deployment is hard", "ทำไมการ deploy ถึงยาก") },
       { list: [
         L("**Dependencies:** each component needs specific versions (v1.5 vs v1.6 of a library), and they conflict.", "**Dependency:** แต่ละส่วนต้องใช้ version เฉพาะ (library v1.5 กับ v1.6) และชนกัน"),
@@ -97,6 +138,22 @@ networks:
       { p: L(
         "Benefits of deployment orchestration: simplifies complex deployments, reduces mistakes from dependencies and human error, makes deployment faster, makes automated and regression testing easy, and lets you **roll back** to a previous version.",
         "ประโยชน์ของ deployment orchestration: ทำให้ deploy ระบบซับซ้อนง่ายขึ้น ลดความผิดพลาดจาก dependency และคน deploy เร็วขึ้น ทำ automated test และ regression test ได้ง่าย และ **roll back** ไป version ก่อนได้",
+      )},
+      { warn: L(
+        "In this file the back end reaches Redis as **`redis`**, the service name on the shared network, not `localhost`. Inside a container, `localhost` is the container itself.",
+        "ในไฟล์นี้ back end เรียก Redis ด้วย **`redis`** ซึ่งเป็นชื่อ service บน network ที่ใช้ร่วมกัน ไม่ใช่ `localhost` เพราะใน container `localhost` คือตัว container เอง",
+      )},
+      { h: L("How the topics connect", "หัวข้อต่างๆ เชื่อมกันอย่างไร") },
+      { code: `need                               software-defined answer
+repeatable infrastructure          IaC + automation (Terraform, Ansible)
+variable demand                    cloud provisioning, elastic resources
+portable app environment           containers (Docker)
+many dependent services            deployment orchestration (Compose, Kubernetes)
+programmable network behaviour     SDN
+fast, reliable delivery            DevOps + CI/CD on programmable infrastructure`, lang: "text" },
+      { p: L(
+        "One-sentence course story: software-defined systems turn compute, deployment and networking into **programmable resources**, so infrastructure can be automated, reproduced, scaled, monitored and changed with software-engineering practices.",
+        "เรื่องของวิชาในประโยคเดียว: software-defined system เปลี่ยน compute, การ deploy และเครือข่ายให้เป็น **ทรัพยากรที่เขียนโปรแกรมได้** จึง automate ทำซ้ำ ขยาย monitor และเปลี่ยนโครงสร้างพื้นฐานได้ด้วยแนวปฏิบัติแบบ software engineering",
       )},
       { summary: [
         L("SDS = software over every layer: servers (VM, cloud, containers), networks (SDN), storage, plus orchestration on top.", "SDS = ซอฟต์แวร์คลุมทุกชั้น: server (VM, cloud, container), network (SDN), storage และ orchestration ด้านบน"),
@@ -197,8 +254,8 @@ kernel          its own                            shared with host, runs as
                                                    isolated processes in user space
 size / boot     GBs, slow                          MBs, fast`, lang: "text" },
       { p: L(
-        "Images are shared through **registries**, storage and delivery systems for named images. Docker Hub is the public one. Full name: `registry/username/image_name:tag`. Official images have just a name (`nginx`), others are `user/name`. So `docker pull hello-world` is short for `docker pull docker.io/library/hello-world:latest`.",
-        "image ถูกแชร์ผ่าน **registry** ซึ่งเป็นระบบเก็บและส่ง image ที่มีชื่อ Docker Hub คือ registry สาธารณะ ชื่อเต็มคือ `registry/username/image_name:tag` image ทางการมีแค่ชื่อ (`nginx`) ส่วนอื่นเป็น `user/name` ดังนั้น `docker pull hello-world` คือตัวย่อของ `docker pull docker.io/library/hello-world:latest`",
+        "Images are shared through **registries**, storage and delivery systems for named images. Docker Hub is the public one. Full name: `registry/username/image_name:tag`. Official images have just a name (`nginx`), others are `user/name`. So `docker pull hello-world` is short for `docker pull docker.io/library/hello-world:latest`. The Docker CLI sends each command to the daemon through the **Docker REST API**. When you `docker run` an image that isn't on the machine, Docker checks locally, pulls it from the registry, creates the container, then starts its command.",
+        "image ถูกแชร์ผ่าน **registry** ซึ่งเป็นระบบเก็บและส่ง image ที่มีชื่อ Docker Hub คือ registry สาธารณะ ชื่อเต็มคือ `registry/username/image_name:tag` image ทางการมีแค่ชื่อ (`nginx`) ส่วนอื่นเป็น `user/name` ดังนั้น `docker pull hello-world` คือตัวย่อของ `docker pull docker.io/library/hello-world:latest` Docker CLI ส่งทุกคำสั่งไปที่ daemon ผ่าน **Docker REST API** และเมื่อ `docker run` image ที่ยังไม่มีในเครื่อง Docker จะเช็กในเครื่องก่อน แล้ว pull จาก registry สร้าง container แล้วจึงเริ่มคำสั่งของมัน",
       )},
       { summary: [
         L("VM = portable but heavy; process = light but not isolated or portable; container = isolated, limited process.", "VM = พกพาได้แต่หนัก, process = เบาแต่ไม่แยกและพกพาไม่ได้, container = process ที่ถูกแยกและจำกัด"),
@@ -226,6 +283,10 @@ docker run ubuntu /bin/echo 'Hello world'   # COMMAND overrides the image defaul
 docker run -it ubuntu bash                  # a shell inside a new container
 docker run -d --name web -p 4000:80 nginx   # background web server on localhost:4000`, lang: "bash" },
       { p: L(
+        "`-i` keeps STDIN open and `-t` allocates a pseudo-terminal; together, `-it` gives you an interactive shell. Read `-p 4000:80` as **host 4000 → container 80**: the browser on the host uses `localhost:4000` while nginx still listens on port 80 inside.",
+        "`-i` เปิด STDIN ค้างไว้ และ `-t` จัดสรร pseudo-terminal ใช้ร่วมกันเป็น `-it` จะได้ shell แบบโต้ตอบ อ่าน `-p 4000:80` ว่า **host 4000 → container 80**: browser บน host ใช้ `localhost:4000` ส่วน nginx ข้างในยังฟัง port 80",
+      )},
+      { p: L(
         "`docker run` = **new container** = new namespaces and a new cgroup. `docker exec` = **a new process inside an existing container**, joining its namespaces and cgroup. Use `docker exec -it web bash` to get a shell in a running container.",
         "`docker run` = **container ใหม่** = namespace ใหม่และ cgroup ใหม่ ส่วน `docker exec` = **process ใหม่ใน container ที่มีอยู่** เข้าร่วม namespace และ cgroup เดิม ใช้ `docker exec -it web bash` เพื่อเปิด shell ใน container ที่กำลังรัน",
       )},
@@ -249,7 +310,14 @@ docker logs -f web           # follow logs
 docker top web               # processes in the container
 docker stats                 # live CPU / memory usage
 docker inspect web           # low-level JSON: IP, mounts, networks…
-docker tag myapp localhost:5000/myapp && docker push localhost:5000/myapp`, lang: "bash" },
+
+# share images: a local registry, or Docker Hub
+docker run -d -p 5000:5000 --name registry registry
+docker tag hello localhost:5000/my-image && docker push localhost:5000/my-image
+docker tag hello USERNAME/hello      # tag with your Docker Hub namespace
+docker login
+docker push USERNAME/hello
+docker pull USERNAME/hello`, lang: "bash" },
       { h: L("Persistent storage", "Storage ถาวร") },
       { p: L(
         "A container is basically a process: files written inside it disappear with the container. To keep data, store it outside the container. Docker gives two ways:",
@@ -307,6 +375,10 @@ docker run --rm -d -p 9090:9090 --network mynet --name prometheus \\
   -v $PWD/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus:v3.0.1
 docker run --rm -d -p 3000:3000 --network mynet --name grafana \\
   -v grafana-vol:/var/lib/grafana grafana/grafana:11.4.0`, lang: "bash" },
+      { p: L(
+        "Then open `localhost:3000` (admin/admin), add Prometheus as a data source at **`http://prometheus:9090`** (a container name, not localhost), create a dashboard, pick a metric, run the query, apply, set the refresh rate and save. Grafana needs the volume because its dashboard database lives in `/var/lib/grafana` and must survive the container being removed.",
+        "จากนั้นเปิด `localhost:3000` (admin/admin) เพิ่ม Prometheus เป็น data source ที่ **`http://prometheus:9090`** (ชื่อ container ไม่ใช่ localhost) สร้าง dashboard เลือก metric รัน query กด apply ตั้ง refresh rate แล้วบันทึก Grafana ต้องใช้ volume เพราะ database ของ dashboard อยู่ใน `/var/lib/grafana` และต้องอยู่รอดแม้ container ถูกลบ",
+      )},
       { summary: [
         L("run = new container; exec = new process in an existing one.", "run = container ใหม่, exec = process ใหม่ใน container เดิม"),
         L("stop = SIGTERM + 10 s grace; kill = immediate; start reruns the original command.", "stop = SIGTERM + รอ 10 วินาที, kill = ทันที, start รันคำสั่งเดิมซ้ำ"),
@@ -331,6 +403,7 @@ ENV <name>=<value>      environment variable, kept in running containers
 EXPOSE <port>           document the port the app listens on (≠ publish!)
 VOLUME <path>           mark a path as external storage (anonymous volume if none given)
 USER <name>             run later instructions and the container as this user
+LABEL key="value"       attach metadata to the image (maintainer, version…)
 ENTRYPOINT ["cmd",…]    the fixed command a container runs
 CMD ["arg",…]           default command, or default args for ENTRYPOINT`, lang: "text" },
       { warn: L(
@@ -369,6 +442,10 @@ RUN pip install --no-cache-dir -r requirements.txt   # cached unless requirement
 COPY . .
 EXPOSE 5000
 ENTRYPOINT ["python", "./index.py"]`, lang: "dockerfile" },
+      { warn: L(
+        "A web server inside a container must listen on **`0.0.0.0`**, not `127.0.0.1`. Flask's default `localhost` only accepts connections from inside the container, so the published port would get nothing. The lecture's app uses `app.run(host=\"0.0.0.0\", port=5000)` and runs with `docker run -d -p 5000:5000 hello_web`.",
+        "web server ใน container ต้องฟังที่ **`0.0.0.0`** ไม่ใช่ `127.0.0.1` ค่าเริ่มต้น `localhost` ของ Flask รับ connection เฉพาะจากใน container port ที่ publish ไว้จึงไม่ได้อะไรเลย แอปในสไลด์ใช้ `app.run(host=\"0.0.0.0\", port=5000)` และรันด้วย `docker run -d -p 5000:5000 hello_web`",
+      )},
       { tip: L(
         "Copy `requirements.txt` and install **before** copying the rest of the code. Docker reuses cached layers until something changes, so editing app code won't re-run `pip install`.",
         "copy `requirements.txt` แล้ว install **ก่อน** copy โค้ดที่เหลือ Docker ใช้ layer ใน cache ซ้ำจนกว่าจะมีอะไรเปลี่ยน การแก้โค้ดแอปจึงไม่ต้องรัน `pip install` ใหม่",
@@ -385,11 +462,12 @@ RUN go build -o /bin/hello ./main.go
 
 FROM scratch                       # stage 2: empty image
 COPY --from=build /bin/hello /bin/hello
-CMD ["/bin/hello"]                 # final image is just the binary, a few MB`, lang: "dockerfile" },
+USER 65534:65534                   # "nobody": scratch has no useradd, so use a numeric UID
+CMD ["/bin/hello"]                # final image is just the binary, a few MB`, lang: "dockerfile" },
       { h: L("Security", "ความปลอดภัย") },
       { list: [
         L("**Run as a non-root user.** Containers run as root by default, and container root is UID 0 to the host kernel. If an attacker escapes the container, they may get root on the host. Add `RUN useradd -m appuser` and `USER appuser`.", "**รันด้วยผู้ใช้ที่ไม่ใช่ root** container รันเป็น root โดยค่าเริ่มต้น และ root ใน container คือ UID 0 สำหรับ kernel ของ host ถ้าผู้โจมตีหลุดออกจาก container ได้ ก็อาจได้ root บน host ให้เพิ่ม `RUN useradd -m appuser` และ `USER appuser`"),
-        L("**Keep secrets out of image layers.** Layers are immutable: a secret added in one layer stays in history even if a later layer deletes it, and anyone who pulls the image can read it (`docker history`, `docker image inspect`). Never `COPY .env` or `ENV API_KEY=…`; pass secrets at run time (`docker run --env-file .env`) or at build time with `RUN --mount=type=secret` and `docker build --secret`.", "**อย่าเก็บ secret ใน layer ของ image** layer เปลี่ยนไม่ได้: secret ที่ใส่ใน layer หนึ่งยังอยู่ใน history แม้ layer ถัดไปจะลบ และใครที่ pull image ไปก็อ่านได้ (`docker history`, `docker image inspect`) อย่า `COPY .env` หรือ `ENV API_KEY=…` ให้ส่ง secret ตอนรัน (`docker run --env-file .env`) หรือตอน build ด้วย `RUN --mount=type=secret` และ `docker build --secret`"),
+        L("**Keep secrets out of image layers.** Layers are immutable: a secret added in one layer stays in history even if a later layer deletes it, and anyone who pulls the image can read it (`docker history`, `docker image inspect`). Never `COPY .env` or `ENV API_KEY=…`; pass secrets at run time (`docker run --env-file .env`) or at build time with `RUN --mount=type=secret` and `docker build --secret id=db_pass,env=DB_PASS`. Also list `.env` in **`.dockerignore`** so it never enters the build context.", "**อย่าเก็บ secret ใน layer ของ image** layer เปลี่ยนไม่ได้: secret ที่ใส่ใน layer หนึ่งยังอยู่ใน history แม้ layer ถัดไปจะลบ และใครที่ pull image ไปก็อ่านได้ (`docker history`, `docker image inspect`) อย่า `COPY .env` หรือ `ENV API_KEY=…` ให้ส่ง secret ตอนรัน (`docker run --env-file .env`) หรือตอน build ด้วย `RUN --mount=type=secret` และ `docker build --secret id=db_pass,env=DB_PASS` และใส่ `.env` ไว้ใน **`.dockerignore`** เพื่อไม่ให้เข้าไปอยู่ใน build context เลย"),
       ]},
       { code: `FROM python:3.13-slim
 WORKDIR /app
@@ -415,7 +493,7 @@ CMD ["python", "app.py"]`, lang: "dockerfile" },
         "จัดการ container เดียวด้วย `docker run` และ `docker stop` ง่าย แต่แอปที่ประกอบด้วยหลาย container ที่เชื่อมกันและต้องจัดการแยกทีละตัวนั้นผิดพลาดง่าย **Docker Compose** นิยามและรันแอปหลาย container เป็น **หน่วยเดียว** จากไฟล์ YAML ชื่อ `compose.yaml` / `compose.yml`",
       )},
       { list: [
-        L("A **project** is a group of related **services** (containers), networks and volumes managed together. Its name defaults to the directory name. Each project gets its own resources, even from the same compose file, and services talk only within their project by default.", "**project** คือกลุ่มของ **service** (container), network และ volume ที่เกี่ยวกันและจัดการร่วมกัน ชื่อตั้งตามชื่อ directory โดยค่าเริ่มต้น แต่ละ project ได้ทรัพยากรของตัวเองแม้ใช้ compose file เดียวกัน และ service คุยกันได้แค่ใน project เดียวกันโดยค่าเริ่มต้น"),
+        L("A **project** is a group of related **services** (containers), networks and volumes managed together. Its name defaults to the directory name (override with `-p`, `COMPOSE_PROJECT_NAME` or a top-level `name:`). Each project gets its own resources, even from the same compose file, and services talk only within their project by default.", "**project** คือกลุ่มของ **service** (container), network และ volume ที่เกี่ยวกันและจัดการร่วมกัน ชื่อตั้งตามชื่อ directory โดยค่าเริ่มต้น (เปลี่ยนได้ด้วย `-p`, `COMPOSE_PROJECT_NAME` หรือ `name:` ระดับบนสุด) แต่ละ project ได้ทรัพยากรของตัวเองแม้ใช้ compose file เดียวกัน และ service คุยกันได้แค่ใน project เดียวกันโดยค่าเริ่มต้น"),
         L("A **service** defines its image (or build), command, networks, ports, CPU/memory limits and number of replicas.", "**service** กำหนด image (หรือ build), คำสั่ง, network, port, ขีดจำกัด CPU/memory และจำนวน replica"),
         L("Top-level elements: `name`, `services`, `networks`, `volumes`, plus optional `configs` and `secrets`.", "element ระดับบนสุด: `name`, `services`, `networks`, `volumes` และ `configs`, `secrets` ที่ไม่บังคับ"),
       ]},
@@ -449,6 +527,13 @@ networks:
 volumes:
   grafana-vol:
     external: true                    # already exists; Compose won't create or delete it`, lang: "yaml" },
+      { code: `expose: ["9100"]      reachable by services on the same network; NOT on the host
+ports: ["3000:3000"]  published on the host (host:container)
+
+bind mount    ./prometheus.yml:/etc/prometheus/prometheus.yml   a specific host file
+named volume  grafana-vol:/var/lib/grafana                      Docker-managed data
+              (external: true → must already exist; otherwise Compose creates it
+               on first use and reuses it later)`, lang: "text" },
       { h: L("Commands", "คำสั่ง") },
       { code: `docker compose up -d              # create & start everything in the background
 docker compose up --build -d      # rebuild images first
@@ -518,7 +603,15 @@ scope         local dev, small deployments       large production clusters
 setup         one YAML file, compose up          control plane, kubelet, network plugins
 learning      low, good for prototyping          steep: Pods, Services, Deployments, Ingress…
 scale         one host, a few containers         thousands of containers on many hosts
-networking    single-host networks, DNS by name  cluster-wide networking, DNS, load balancing`, lang: "text" },
+networking    single-host networks, DNS by name  cluster-wide networking, DNS, load balancing
+storage       simple volumes                     persistent volumes, advanced storage
+resilience    no multi-node scheduler/failover   self-healing, restarts, rolling updates,
+                                                 autoscaling
+typical use   dev/test, teaching, small apps     production microservices, HA apps`, lang: "text" },
+      { tip: L(
+        "One-minute mental model: a **Dockerfile** builds ONE image; **Compose** runs MULTIPLE services together on ONE host; **Kubernetes** manages containers across MULTIPLE hosts.",
+        "ภาพรวมในหนึ่งนาที: **Dockerfile** build image เดียว, **Compose** รันหลาย service ด้วยกันบนเครื่องเดียว, **Kubernetes** จัดการ container ข้ามหลายเครื่อง",
+      )},
       { summary: [
         L("Compose = project of services + networks + volumes in compose.yml, managed as one unit.", "Compose = project ของ service + network + volume ใน compose.yml จัดการเป็นหน่วยเดียว"),
         L("up -d / down (removes containers and networks; volumes only with -v); up is idempotent.", "up -d / down (ลบ container และ network, volume ลบเฉพาะเมื่อใส่ -v), up เป็น idempotent"),
