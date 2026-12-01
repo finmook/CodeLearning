@@ -16,7 +16,8 @@ export type Block =
   /** "Key points" box, usually the last block of a lesson */
   | { summary: L[] };
 
-export type Lesson = { title: L; blocks: Block[] };
+/** `section` groups lessons under a heading in the sidebar (set it on each lesson of the group). */
+export type Lesson = { title: L; blocks: Block[]; section?: L };
 
 export type Question =
   | {

@@ -17,6 +17,7 @@ import { compsec } from "./compsec";
 import { cppds } from "./cppds";
 import { sds } from "./sds";
 import { network } from "./network";
+import { dsde } from "./dsde";
 import type { Group, Stack } from "./types";
 
 export { problems } from "./problems";
@@ -29,7 +30,7 @@ export const stacks: Stack[] = [
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa,
-  swarch, compsec, cppds, sds, network,
+  swarch, compsec, cppds, sds, network, dsde,
 ];
 
 export const groups: Group[] = ["course", "language", "backend", "frontend", "devops", "fundamentals"];

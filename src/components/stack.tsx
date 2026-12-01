@@ -135,8 +135,15 @@ export function LessonView({ id, n }: { id: string; n: number }) {
           {s.lessons.map((l, i) => {
             const on = i === n;
             const read = progress.lessons[key(i)];
+            const prev = s.lessons[i - 1]?.section;
+            const newSection = l.section && (!prev || prev.en !== l.section.en);
             return (
               <li key={i}>
+                {newSection && (
+                  <div className={`px-2 pb-1 text-[11.5px] font-semibold uppercase tracking-wider text-muted ${i === 0 ? "pt-1" : "pt-4"}`}>
+                    {tr(l.section!)}
+                  </div>
+                )}
                 <Link
                   href={hrefFor(i)}
                   className={`flex items-start gap-3 rounded-lg px-2 py-2 text-[14px] leading-snug transition-colors ${
