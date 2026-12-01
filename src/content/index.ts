@@ -19,6 +19,7 @@ import { sds } from "./sds";
 import type { Group, Stack } from "./types";
 
 export { problems } from "./problems";
+export { sqlProblems } from "./sqlProblems";
 export * from "./types";
 
 export const stacks: Stack[] = [

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { problems, type Problem } from "@/content";
+import { problems, sqlProblems, type Problem, type SqlProblem } from "@/content";
 import { normalise, runTests, type RunOutcome } from "@/lib/runner";
+import { compareTables, display, type Table } from "@/lib/sqlcore";
+import { runSql, type SqlOutcome } from "@/lib/sqlrunner";
 import { sourceFor, type RunLang } from "@/lib/tsgen";
 import { usePrefs } from "./prefs";
 import { useRememberPage } from "./stack";
@@ -26,7 +28,8 @@ export function ProblemList() {
     <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-12 sm:px-7">
       <Eyebrow>{t("solvedN", { a: solved, b: problems.length })}</Eyebrow>
       <h1 className="display mb-2 mt-2 text-[clamp(32px,4.4vw,46px)]">{t("problemsTitle")}</h1>
-      <p className="mb-7 max-w-[42em] text-ink-2">{t("problemsSub")}</p>
+      <p className="mb-5 max-w-[42em] text-ink-2">{t("problemsSub")}</p>
+      <Tabs active="algo" />
 
       <div className="mb-5 flex flex-wrap gap-1.5">
         {[null, ...patterns].map((p) => (
@@ -71,6 +74,30 @@ export function ProblemList() {
           ))}
         </tbody>
       </table></div>
+    </div>
+  );
+}
+
+/* ---------------- tabs ---------------- */
+function Tabs({ active }: { active: "algo" | "sql" }) {
+  const { t } = usePrefs();
+  const tabs = [
+    { id: "algo", href: "/problems", label: `${t("tabAlgo")} · ${problems.length}` },
+    { id: "sql", href: "/problems/sql", label: `${t("tabSql")} · ${sqlProblems.length}` },
+  ] as const;
+  return (
+    <div className="mb-6 inline-flex overflow-hidden rounded-xl border border-rule">
+      {tabs.map((tab, i) => (
+        <Link
+          key={tab.id}
+          href={tab.href}
+          className={`px-4 py-2 text-[14px] font-medium ${i > 0 ? "border-l border-rule" : ""} ${
+            active === tab.id ? "bg-accent text-accent-ink" : "bg-paper text-ink-2 hover:text-ink"
+          }`}
+        >
+          {tab.label}
+        </Link>
+      ))}
     </div>
   );
 }
@@ -360,6 +387,287 @@ export function ProblemWorkspace({ id }: { id: string }) {
               <>
                 <Eyebrow className="mb-1.5 mt-4">{t("consoleOut")}</Eyebrow>
                 <pre className="max-h-44 overflow-auto whitespace-pre-wrap rounded-xl bg-code px-3.5 py-2.5 font-mono text-[12.5px] text-ink-2">{outcome.logs.join("\n")}</pre>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ================= SQL practice ================= */
+const sqlKey = (id: string) => `sql:${id}`;
+
+export function SqlList() {
+  const { t, progress } = usePrefs();
+  const router = useRouter();
+  const patterns = [...new Set(sqlProblems.map((p) => p.pattern))];
+  const [filter, setFilter] = useState<string | null>(null);
+  const list = sqlProblems.filter((p) => !filter || p.pattern === filter);
+  const solved = sqlProblems.filter((p) => progress.solved[sqlKey(p.id)]).length;
+
+  return (
+    <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-12 sm:px-7">
+      <Eyebrow>{t("solvedN", { a: solved, b: sqlProblems.length })}</Eyebrow>
+      <h1 className="display mb-2 mt-2 text-[clamp(32px,4.4vw,46px)]">{t("sqlTitle")}</h1>
+      <p className="mb-5 max-w-[42em] text-ink-2">{t("sqlSub")}</p>
+      <Tabs active="sql" />
+
+      <div className="mb-5 flex flex-wrap gap-1.5">
+        {[null, ...patterns].map((p) => (
+          <button
+            key={p ?? "all"}
+            type="button"
+            onClick={() => setFilter(p)}
+            className={`rounded-full border px-3.5 py-1.5 text-[13.5px] font-medium transition ${
+              filter === p ? "border-accent bg-accent text-accent-ink" : "border-rule bg-paper text-ink-2 hover:border-muted"
+            }`}
+          >
+            {p ?? t("all")}
+          </button>
+        ))}
+      </div>
+
+      <div className="card overflow-hidden"><table className="w-full border-collapse">
+        <thead>
+          <tr className="text-left">
+            {["#", t("colProblem"), t("colPattern"), t("colLevel"), ""].map((h, i) => (
+              <th key={i} className={`border-b border-rule bg-rule-2/50 px-4 py-3 text-[12px] font-semibold uppercase tracking-wide text-muted ${i === 2 ? "hidden sm:table-cell" : ""}`}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((p) => (
+            <tr key={p.id} onClick={() => router.push(`/problems/sql/${p.id}`)} className="cursor-pointer transition-colors hover:bg-paper">
+              <td className="w-12 border-b border-rule-2 px-4 py-3.5 font-mono text-[12.5px] text-muted">
+                {String(sqlProblems.indexOf(p) + 1).padStart(2, "0")}
+              </td>
+              <td className="border-b border-rule-2 px-4 py-3.5">
+                <Link href={`/problems/sql/${p.id}`} className="text-[16px] hover:text-accent" onClick={(e) => e.stopPropagation()}>
+                  {p.title}
+                </Link>
+              </td>
+              <td className="hidden border-b border-rule-2 px-4 py-3.5 text-[14px] text-ink-2 sm:table-cell">{p.pattern}</td>
+              <td className={`border-b border-rule-2 px-4 py-3.5 font-mono text-[12px] ${diffColor[p.difficulty]}`}>{p.difficulty}</td>
+              <td className="w-8 border-b border-rule-2 px-4 py-3.5 text-center text-ok">{progress.solved[sqlKey(p.id)] ? "✓" : ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+  );
+}
+
+/** A small result grid, like psql output. */
+function DataTable({ table, title, sub }: { table: Table; title?: string; sub?: string }) {
+  const { t } = usePrefs();
+  return (
+    <div className="my-3">
+      {title && (
+        <div className="mb-1.5 font-mono text-[13px]">
+          <span className="font-semibold text-ink">{title}</span>
+          {sub && <span className="ml-2 text-muted">{sub}</span>}
+        </div>
+      )}
+      <div className="overflow-x-auto rounded-xl border border-rule bg-code">
+        <table className="w-full border-collapse font-mono text-[12.5px]">
+          <thead>
+            <tr>
+              {table.columns.map((c, i) => (
+                <th key={i} className="border-b border-rule px-3 py-1.5 text-left font-semibold text-ink-2">{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.length === 0 && (
+              <tr><td colSpan={table.columns.length || 1} className="px-3 py-1.5 italic text-muted">{t("noRows")}</td></tr>
+            )}
+            {table.rows.map((r, i) => (
+              <tr key={i}>
+                {r.map((v, j) => (
+                  <td key={j} className={`border-t border-rule-2 px-3 py-1 ${v === null ? "italic text-muted" : "text-code-ink"}`}>{display(v)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const sqlCodeKey = (id: string) => `fn:sqlcode:${id}`;
+
+export function SqlWorkspace({ id }: { id: string }) {
+  const p = sqlProblems.find((x) => x.id === id) as SqlProblem;
+  const { t, update } = usePrefs();
+  useRememberPage();
+  const starter = `${t("sqlStarter")}\nSELECT \n`;
+  const [code, setCode] = useState(starter);
+  const [status, setStatus] = useState<"idle" | "loading" | "running">("idle");
+  const [outcome, setOutcome] = useState<SqlOutcome | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(sqlCodeKey(id));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from localStorage after hydration
+    if (saved !== null) setCode(saved);
+  }, [id]);
+
+  const changeCode = (s: string) => {
+    setCode(s);
+    localStorage.setItem(sqlCodeKey(id), s);
+  };
+
+  const verdicts =
+    outcome?.kind === "done"
+      ? outcome.cases.map((c) => (c.got && c.expected ? compareTables(c.got, c.expected, !!p.ordered) : null))
+      : [];
+  const passed = verdicts.filter((v) => v?.ok).length;
+
+  const run = useCallback(async () => {
+    if (status !== "idle") return;
+    setOutcome(null);
+    setStatus("loading");
+    const r = await runSql(p, code, () => setStatus("running"));
+    setStatus("idle");
+    setOutcome(r);
+    if (r.kind === "done" && r.cases.every((c) => c.got && c.expected && compareTables(c.got, c.expected, !!p.ordered).ok)) {
+      update((pr) => ({ ...pr, solved: { ...pr.solved, [sqlKey(id)]: true } }));
+    }
+  }, [status, code, p, id, update]);
+
+  const example = p.datasets[0];
+  const why = (c: (typeof verdicts)[number], i: number) => {
+    if (!c || c.ok) return "";
+    if (c.reason === "values" && p.ordered && outcome?.kind === "done") {
+      const got = outcome.cases[i].got!, want = outcome.cases[i].expected!;
+      if (compareTables(got, want, false).ok) return t("whyOrder");
+    }
+    return t(c.reason === "columns" ? "whyColumns" : c.reason === "count" ? "whyCount" : "whyValues");
+  };
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-5 sm:px-7">
+      <div className="grid min-h-[calc(100vh-58px)] border-t border-rule lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        {/* statement */}
+        <section className="pb-14 pt-7 lg:border-r lg:border-rule lg:pr-9">
+          <Link href="/problems/sql" className="eyebrow hover:!text-accent">← {t("backToSql")}</Link>
+          <h1 className="display mb-3 mt-4 text-[clamp(26px,3vw,32px)]">{p.title}</h1>
+          <div className="mb-6 flex flex-wrap items-center gap-2.5">
+            <span className={`font-mono text-[12px] ${diffColor[p.difficulty]}`}>{p.difficulty}</span>
+            <span className="rounded-full border border-rule px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-muted">{p.pattern}</span>
+            <span className="rounded-full border border-rule px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-muted">PostgreSQL</span>
+          </div>
+          <p className="text-ink-2"><Rich text={p.statement} /></p>
+          <p className="mt-2 text-[14px] text-muted">{p.ordered ? t("orderMatters") : t("orderFree")}</p>
+
+          <Eyebrow className="mb-1 mt-7">{t("tablesLabel")}</Eyebrow>
+          {p.tables.map((tb) => (
+            <DataTable
+              key={tb.name}
+              title={tb.name}
+              sub={tb.columns.map(([c, type]) => `${c} ${type}`).join(", ")}
+              table={{ columns: tb.columns.map(([c]) => c), rows: example[tb.name] ?? [] }}
+            />
+          ))}
+
+          <Eyebrow className="mb-1 mt-6">{t("exampleOutput")}</Eyebrow>
+          <DataTable table={p.output} />
+
+          <div className="mt-7">
+            {p.hints.map((h, i) => (
+              <details key={i} className="group border-t border-rule py-3.5">
+                <summary className="flex cursor-pointer list-none justify-between font-medium [&::-webkit-details-marker]:hidden">
+                  {t("hint", { n: i + 1 })}
+                  <span className="font-mono text-muted group-open:hidden">+</span>
+                  <span className="hidden font-mono text-muted group-open:inline">−</span>
+                </summary>
+                <p className="pt-2.5 text-ink-2"><Rich text={h} /></p>
+              </details>
+            ))}
+            <details className="group border-y border-rule py-3.5">
+              <summary className="flex cursor-pointer list-none justify-between font-medium [&::-webkit-details-marker]:hidden">
+                {t("solution")}
+                <span className="font-mono text-muted group-open:hidden">+</span>
+                <span className="hidden font-mono text-muted group-open:inline">−</span>
+              </summary>
+              <div className="pt-2.5">
+                <p className="mb-2 text-[14px] italic text-muted">{t("solutionWarn")}</p>
+                <Code code={p.solution} lang="sql" />
+                <p className="text-[14px] text-ink-2">
+                  <span className="eyebrow mr-2">{t("explanation")}</span>
+                  <Rich text={p.explain} />
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        {/* editor + results */}
+        <section className="flex min-w-0 flex-col gap-3.5 pb-14 pt-5 lg:pl-8">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <span className="rounded-xl border border-rule bg-accent px-3 py-1.5 font-mono text-[12.5px] font-medium text-accent-ink">PostgreSQL</span>
+            <Timer />
+          </div>
+
+          <Editor value={code} onChange={changeCode} onRun={run} />
+
+          <div className="flex items-center gap-2">
+            <button type="button" className="btn" onClick={run} disabled={status !== "idle"}>
+              {status === "idle" ? `${t("run")} ▸` : t("running")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                if (confirm(t("resetConfirm"))) changeCode(starter);
+              }}
+            >
+              {t("reset")}
+            </button>
+            <span className="ml-auto hidden text-[12.5px] text-muted sm:inline">{t("runHint")}</span>
+          </div>
+
+          <div className={`mt-1 px-5 pb-3 ${status === "idle" && !outcome ? "hidden" : "card"}`} aria-live="polite">
+            {status === "loading" && <p className="py-3.5 text-[16px] font-semibold text-muted">{t("loadingDb")}</p>}
+            {status === "running" && <p className="py-3.5 text-[16px] font-semibold text-muted">{t("running")}</p>}
+            {status === "idle" && outcome?.kind === "error" && (
+              <>
+                <p className="py-3.5 text-[16px] font-semibold text-bad">Error</p>
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-bad-bg px-3.5 py-2.5 font-mono text-[12.5px] text-bad">{outcome.error}</pre>
+              </>
+            )}
+            {status === "idle" && outcome?.kind === "done" && (
+              <>
+                <p className={`py-3.5 text-[16px] font-semibold ${passed === outcome.cases.length ? "text-ok" : "text-bad"}`}>
+                  {passed === outcome.cases.length ? t("allPassed", { n: outcome.cases.length }) : t("somePassed", { a: passed, b: outcome.cases.length })}
+                </p>
+                {outcome.cases.map((c, i) => {
+                  const v = verdicts[i];
+                  const ok = !!v?.ok;
+                  return (
+                    <div key={i} className="border-t border-rule-2 py-2.5">
+                      <div className="flex items-baseline gap-2 font-mono text-[12.5px]">
+                        <span className={ok ? "text-ok" : "text-bad"}>{ok ? "✓" : "✕"}</span>
+                        <span className="text-ink-2">{i === 0 ? t("testExample") : t("testHidden", { n: i })}</span>
+                        {!ok && !c.error && <span className="text-muted">{why(v, i)}</span>}
+                      </div>
+                      {c.error && (
+                        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-bad-bg px-3.5 py-2.5 font-mono text-[12.5px] text-bad">{c.error}</pre>
+                      )}
+                      {/* show tables for the example always, and for hidden tests only when they fail */}
+                      {c.got && (i === 0 || !ok) && (
+                        <div className="grid gap-x-4 sm:grid-cols-2">
+                          <DataTable title={t("yourOutput")} table={c.got} />
+                          {!ok && c.expected && <DataTable title={t("expectedOutput")} table={c.expected} />}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </>
             )}
           </div>

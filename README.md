@@ -22,6 +22,7 @@ Each track has three tabs:
 Also included:
 
 - **Problems** (`/problems`): 27 LeetCode-style problems, some based on my Data Structures quizzes. Write JavaScript, TypeScript or Python and run them against the tests in the browser. The page has hints, a solution and an interview timer. JS runs in a Web Worker with a 4 s limit. TypeScript has its types stripped by Sucrase (no type checking) and then runs the same way; its starter signatures are generated from each problem's tests. Python runs on Pyodide, loaded from the jsDelivr CDN the first time you use it, so it needs internet.
+- **SQL practice** (`/problems/sql`): 12 interview-style PostgreSQL problems (joins, GROUP BY, window functions, gaps and islands). Queries run on PGlite, real Postgres compiled to WebAssembly, loaded from jsDelivr in a Web Worker on first use. Each problem has example tables plus hidden datasets; the expected result is produced by running the reference solution on the same data, then compared with your result (column names, row count, values, and order when the problem asks for it).
 - **Drill** (`/drill`): 10 random questions from every track.
 - **All cheat sheets** (`/cheatsheets`): every sheet on one page, with a search across all of them.
 

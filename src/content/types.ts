@@ -56,6 +56,30 @@ export type Stack = {
   cheat: CheatSection[];
 };
 
+/** A table in an SQL problem: its name and [column, Postgres type] pairs. */
+export type SqlTable = { name: string; columns: [string, string][] };
+/** Rows for each table, keyed by table name. */
+export type SqlDataset = Record<string, (string | number | null)[][]>;
+
+export type SqlProblem = {
+  id: string;
+  title: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  pattern: string;
+  statement: L;
+  tables: SqlTable[];
+  /** datasets[0] is shown as the example; the others are hidden tests */
+  datasets: SqlDataset[];
+  /** the expected result for datasets[0], shown in the statement */
+  output: { columns: string[]; rows: (string | number | null)[][] };
+  /** true when the statement asks for a specific row order */
+  ordered?: boolean;
+  /** reference query: its result on each dataset is the expected answer */
+  solution: string;
+  hints: L[];
+  explain: L;
+};
+
 export type Problem = {
   id: string;
   title: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { groups, problems, stacks } from "@/content";
+import { groups, problems, sqlProblems, stacks } from "@/content";
 import { groupKey } from "@/lib/i18n";
 import { usePrefs } from "./prefs";
 import { Meter, StackMark } from "./ui";
@@ -15,7 +15,7 @@ export function Home() {
   const stats = [
     { value: readLessons, of: totalLessons, label: t("statLessons") },
     { value: progress.answered, of: null, label: t("statAnswered") },
-    { value: solved, of: problems.length, label: t("statSolved") },
+    { value: solved, of: problems.length + sqlProblems.length, label: t("statSolved") },
   ];
 
   return (
@@ -24,7 +24,7 @@ export function Home() {
       <section className="animate-rise pb-12 pt-14 md:pt-20">
         <span className="inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-3 py-1 text-[13px] font-medium text-ink-2 shadow-card">
           <span className="size-1.5 rounded-full bg-accent" />
-          {stacks.length} tracks · {problems.length} problems · EN / TH
+          {stacks.length} tracks · {problems.length + sqlProblems.length} problems · EN / TH
         </span>
         <h1 className="display mt-6 max-w-[16ch] text-[clamp(40px,6vw,68px)]">
           {t("heroA")} <span className="text-accent">{t("heroB")}</span>
@@ -106,7 +106,7 @@ export function Home() {
         <h2 className="display mb-6 text-[30px]">{t("practiceTitle")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {[
-            { href: "/problems", tag: `${problems.length} · JavaScript / Python`, title: t("problemsTileTitle"), body: t("problemsTileBody") },
+            { href: "/problems", tag: `${problems.length + sqlProblems.length} · JS / TS / Python / SQL`, title: t("problemsTileTitle"), body: t("problemsTileBody") },
             { href: "/drill", tag: `10 · ${stacks.length} tracks`, title: t("drillTileTitle"), body: t("drillTileBody") },
           ].map((x) => (
             <Link key={x.href} href={x.href} className="card group block p-6 transition hover:-translate-y-0.5 hover:shadow-lift">
