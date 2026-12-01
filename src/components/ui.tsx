@@ -87,6 +87,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   compsec: { text: "Sec", color: "#0f766e" },
   cppds: { text: "C++", color: "#00599c" },
   sds: { text: "SDN", color: "#b7410e" },
+  network: { text: "Net", color: "#0369a1" },
 };
 
 /** Small coloured monogram tile for a track. */
