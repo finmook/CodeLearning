@@ -408,7 +408,7 @@ allowed associations: actor–boundary, boundary–control, control–entity,
   },
   {
     section: REQ,
-    title: L("Sequence diagrams and user interface design", "Sequence diagram และการออกแบบ user interface"),
+    title: L("Sequence diagrams", "Sequence diagram"),
     blocks: [
       { p: L(
         "**Behavioral models** describe the system's internal behaviour. Two kinds: **interaction diagrams** (sequence diagrams) showing how objects collaborate to deliver a use case, and **behavioral state machines** showing changes in data (self-study). Building them is iterative and often changes the other models.",
@@ -444,25 +444,14 @@ ref               interaction use: reuse another diagram to simplify`, lang: "te
         "Building one: set the context (usually one scenario of a use case) → identify the actors and objects (from the functional and structural models), named consistently (Patient actor and Patient object) → put the **initiator at the far left**; name multiple objects of one class (aStudent1:Student) → set lifelines → add messages top-to-bottom, left-to-right, with parameters in parentheses, labels near the arrowhead, obvious returns omitted → add activations → **validate** that every step of the process appears. Combined fragments can span lifelines: the Borrow Books example loops over each book, checking the student ID against the registrar's database and the book account.",
         "การสร้าง: กำหนดบริบท (มักเป็น scenario เดียวของ use case) → หา actor และ object (จาก functional และ structural model) ตั้งชื่อให้ตรงกัน (actor Patient กับ object Patient) → วาง **ผู้เริ่มไว้ซ้ายสุด** ตั้งชื่อ object หลายตัวของ class เดียว (aStudent1:Student) → วาด lifeline → เพิ่ม message บนลงล่าง ซ้ายไปขวา ใส่ parameter ในวงเล็บ ป้ายชื่ออยู่ใกล้หัวลูกศร ไม่ต้องใส่ return ที่ชัดอยู่แล้ว → ใส่ activation → **ตรวจสอบ** ว่าทุกขั้นของกระบวนการอยู่ครบ combined fragment ครอบหลาย lifeline ได้: ตัวอย่าง Borrow Books วน loop ทีละเล่ม ตรวจบัตรนิสิตกับ database ของสำนักทะเบียนและบัญชีการยืม",
       )},
-      { h: L("User interface design", "การออกแบบ user interface") },
-      { p: L(
-        "Principles from the lecture: **layout** (areas for navigation, status and work, in a consistent arrangement), **content awareness** (users always know where they are and what data they see), **aesthetics** (enough white space, readable fonts and colours), **user experience** (tasks done quickly), **consistency** (the same things look and behave the same everywhere, including forms and reports) and **minimising user effort** (e.g. the three-clicks rule).",
-        "หลักการในสไลด์: **layout** (มีพื้นที่สำหรับ navigation สถานะ และงาน จัดเรียงสม่ำเสมอ), **content awareness** (ผู้ใช้รู้ตลอดว่าอยู่ตรงไหนและกำลังดูข้อมูลอะไร), **aesthetics** (มีช่องว่างพอ ฟอนต์และสีอ่านง่าย), **user experience** (ทำงานได้เร็ว), **consistency** (สิ่งเดียวกันหน้าตาและพฤติกรรมเหมือนกันทุกที่ รวมฟอร์มและรายงาน) และ **ลดความพยายามของผู้ใช้** (เช่นกฎสามคลิก)",
-      )},
-      { p: L(
-        "**Interface standards design** fixes the basic elements common across screens: the **interface metaphor** (a real-world concept the UI imitates, e.g. a shopping cart), **objects** (the things users act on, e.g. a book, an order), **actions** (verbs like Buy, Search) and **icons**.",
-        "**Interface standards design** กำหนดองค์ประกอบพื้นฐานที่ใช้ร่วมกันทุกหน้าจอ: **interface metaphor** (แนวคิดในโลกจริงที่ UI เลียนแบบ เช่น ตะกร้าสินค้า), **object** (สิ่งที่ผู้ใช้กระทำ เช่น หนังสือ คำสั่งซื้อ), **action** (กริยาอย่าง Buy, Search) และ **icon**",
-      )},
-      { p: L(
-        "**Navigation structure design** uses a **Windows Navigation Diagram (WND)**, like a state machine for the UI: boxes are components (window, form, report, button) with stereotypes «window», «form», «report», «button»; arrows are transitions; a **single arrow** means no return to the calling state, a **double arrow** means return is required. It shows how the user moves between all screens, forms and reports. The UI must conform to the use case description; the lab uses draw.io for models and Figma for UI mock-ups.",
-        "**Navigation structure design** ใช้ **Windows Navigation Diagram (WND)** คล้าย state machine ของ UI: กล่องคือ component (window, form, report, button) มี stereotype «window», «form», «report», «button» ลูกศรคือการเปลี่ยนหน้า **ลูกศรเดี่ยว** = ไม่กลับไปหน้าที่เรียก **ลูกศรคู่** = ต้องกลับ มันแสดงว่าผู้ใช้ไปมาระหว่างหน้าจอ ฟอร์ม และรายงานทั้งหมดอย่างไร UI ต้องสอดคล้องกับ use case description และ lab ใช้ draw.io ทำโมเดลและ Figma ทำ mock-up ของ UI",
+      { tip: L(
+        "User interface design (principles, WNDs, navigation, input and output) has its own lesson in the design section: *HCI layer design*.",
+        "การออกแบบ user interface (หลักการ, WND, navigation, input และ output) มีบทของตัวเองในส่วน design: *HCI layer design*",
       )},
       { summary: [
         L("Sequence diagram = one use case scenario, objects on lifelines, time-ordered messages.", "sequence diagram = scenario ของ use case เดียว, object บน lifeline, message เรียงตามเวลา"),
         L("Sync (filled head, waits) vs async (open head); create, destroy (X); guards [cond].", "sync (หัวทึบ รอ) กับ async (หัวโปร่ง), create, destroy (X), guard [cond]"),
         L("Fragments: opt, alt, par, loop, break, ref. Initiator on the far left.", "fragment: opt, alt, par, loop, break, ref และผู้เริ่มอยู่ซ้ายสุด"),
-        L("UI: layout, content awareness, aesthetics, UX, consistency, minimal effort; metaphor/objects/actions/icons.", "UI: layout, content awareness, aesthetics, UX, consistency, ลดความพยายาม, metaphor/object/action/icon"),
-        L("WND: boxes with stereotypes; single arrow = no return, double arrow = return.", "WND: กล่องมี stereotype, ลูกศรเดี่ยว = ไม่กลับ, ลูกศรคู่ = กลับ"),
       ]},
     ],
   },

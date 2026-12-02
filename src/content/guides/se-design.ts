@@ -1,6 +1,6 @@
 import { L, type Lesson } from "../types";
 
-export const DES = L("Design, APIs & testing", "การออกแบบ, API และการทดสอบ");
+export const DES = L("Design, APIs & security", "การออกแบบ, API และความปลอดภัย");
 
 /** Software Engineering (2110423): system and object design, green software, API design, TDD and BDD. */
 export const designLessons: Lesson[] = [
