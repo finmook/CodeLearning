@@ -90,6 +90,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   network: { text: "Net", color: "#0369a1" },
   dsde: { text: "DS", color: "#7c3aed" },
   softeng: { text: "SE", color: "#0f766e" },
+  patrec: { text: "PR", color: "#9333ea" },
 };
 
 /** Small coloured monogram tile for a track. */

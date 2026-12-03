@@ -446,6 +446,46 @@ server:
         L("`@Repository`: a `@Component` for data access; also translates database exceptions into Spring's `DataAccessException`.", "`@Repository`: `@Component` สำหรับเข้าถึงข้อมูล และแปลง exception ของ database เป็น `DataAccessException` ของ Spring"),
         L("`@Configuration` + `@Bean`: a class of factory methods; each `@Bean` method's return value becomes a bean.", "`@Configuration` + `@Bean`: class ที่มี method สร้าง object ค่าที่แต่ละ method `@Bean` คืนจะกลายเป็น bean"),
       ]},
+      { p: L(
+        "In the example below, at startup Spring scans the `com.shop` package, finds every class marked `@Component`, `@Service` or `@Repository`, creates one object of each, and wires them together through their constructors. The four markers create beans the same way; the name only tells readers (and some tools) what the class is for. `@Bean` is for classes you didn't write, like `RestClient`: you can't put `@Component` on library code, so you write a method that builds the object and Spring keeps what it returns.",
+        "ในตัวอย่างข้างล่าง ตอน startup Spring จะ scan package `com.shop` หา class ทุกตัวที่ติด `@Component`, `@Service` หรือ `@Repository` แล้วสร้าง object ของแต่ละตัวหนึ่งตัวและต่อเข้าหากันผ่าน constructor ป้ายทั้งสี่สร้าง bean แบบเดียวกัน ชื่อแค่บอกคนอ่าน (และเครื่องมือบางตัว) ว่า class นี้มีไว้ทำอะไร ส่วน `@Bean` ใช้กับ class ที่เราไม่ได้เขียนเอง เช่น `RestClient` เพราะเราใส่ `@Component` ในโค้ดของ library ไม่ได้ จึงเขียน method ที่สร้าง object แล้วให้ Spring เก็บค่าที่ method คืนไว้",
+      )},
+      { code: `// @SpringBootApplication: the entry point; scans com.shop and everything below it
+@SpringBootApplication
+public class ShopApplication {
+  public static void main(String[] args) { SpringApplication.run(ShopApplication.class, args); }
+}
+
+// @Component: a general helper Spring should create and manage
+@Component
+public class SlugMaker {
+  public String slug(String s) { return s.toLowerCase().replaceAll("[^a-z0-9]+", "-"); }
+}
+
+// @Service: business logic
+@Service
+public class ProductService {
+  private final ProductRepository repo;
+  public ProductService(ProductRepository repo) { this.repo = repo; }
+  public List<Product> all() { return repo.findAll(); }
+}
+
+// @Repository: data access (Spring Data interfaces don't even need it)
+@Repository
+public class LegacyProductDao {
+  private final JdbcTemplate jdbc;
+  public LegacyProductDao(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+  public int count() { return jdbc.queryForObject("select count(*) from product", Integer.class); }
+}
+
+// @Configuration + @Bean: create beans from classes you can't annotate (library code)
+@Configuration
+public class AppConfig {
+  @Bean
+  public RestClient githubClient() {
+    return RestClient.builder().baseUrl("https://api.github.com").build();
+  }
+}`, label: "beans" },
       { h: L("Injection and choosing between beans", "การ inject และการเลือก bean") },
       { list: [
         L("`@Autowired`: inject here. Not needed on a single constructor; avoid it on fields.", "`@Autowired`: inject ตรงนี้ ไม่ต้องใส่ถ้ามี constructor เดียว และควรเลี่ยงการใช้กับ field"),
@@ -456,6 +496,54 @@ server:
         L("`@Profile(\"dev\")`: create this bean only when that profile is active.", "`@Profile(\"dev\")`: สร้าง bean นี้เฉพาะเมื่อ profile นั้นถูกเปิด"),
         L("`@Scope(\"prototype\")`: a new instance every time it's injected, instead of one singleton.", "`@Scope(\"prototype\")`: สร้าง instance ใหม่ทุกครั้งที่ inject แทน singleton ตัวเดียว"),
       ]},
+      { p: L(
+        "Here three classes implement `PaymentGateway`, so when a constructor asks for a `PaymentGateway`, Spring has to decide which one to pass. Without a hint, startup fails with 'expected single matching bean but found 3'. `@Primary` sets the default, `@Qualifier` asks for a specific one by name, and `@Profile` keeps `FakeGateway` from existing at all outside dev. `@Value` and `@ConfigurationProperties` read settings from `application.yml`. Use `@Value` for one value and `@ConfigurationProperties` for a group, because it's typed and easy to test. Most beans are singletons; `Cart` is a prototype because every customer needs their own.",
+        "ตรงนี้มีสาม class ที่ implement `PaymentGateway` เมื่อ constructor ขอ `PaymentGateway` Spring ต้องตัดสินว่าจะส่งตัวไหน ถ้าไม่มีคำใบ้ แอปจะ start ไม่ขึ้นพร้อม error 'expected single matching bean but found 3' `@Primary` กำหนดตัวเริ่มต้น `@Qualifier` ขอตัวที่ต้องการตามชื่อ และ `@Profile` ทำให้ `FakeGateway` ไม่ถูกสร้างเลยถ้าไม่ใช่ dev ส่วน `@Value` และ `@ConfigurationProperties` อ่านค่าตั้งค่าจาก `application.yml` ใช้ `@Value` กับค่าเดียว และ `@ConfigurationProperties` กับค่าทั้งกลุ่ม เพราะมี type และเทสต์ง่าย bean ส่วนใหญ่เป็น singleton แต่ `Cart` เป็น prototype เพราะลูกค้าแต่ละคนต้องมีตะกร้าของตัวเอง",
+      )},
+      { code: `public interface PaymentGateway { void charge(long cents); }
+
+// @Primary: used whenever someone asks for a PaymentGateway without saying which
+@Primary
+@Component("stripe")
+public class StripeGateway implements PaymentGateway { public void charge(long c) { /* ... */ } }
+
+@Component("paypal")
+public class PaypalGateway implements PaymentGateway { public void charge(long c) { /* ... */ } }
+
+// @Profile: this fake gateway exists only when running with --spring.profiles.active=dev
+@Profile("dev")
+@Component("fake")
+public class FakeGateway implements PaymentGateway { public void charge(long c) { System.out.println("fake " + c); } }
+
+@Service
+public class CheckoutService {
+  private final PaymentGateway defaultGateway;   // gets Stripe (the @Primary one)
+  private final PaymentGateway paypal;
+  private final String currency;
+
+  // @Autowired is optional on a single constructor; shown here for clarity
+  @Autowired
+  public CheckoutService(PaymentGateway defaultGateway,
+                         @Qualifier("paypal") PaymentGateway paypal,      // pick by bean name
+                         @Value("\${shop.currency:THB}") String currency) {  // THB if not set
+    this.defaultGateway = defaultGateway;
+    this.paypal = paypal;
+    this.currency = currency;
+  }
+}
+
+// @ConfigurationProperties: binds shop.tax-rate and shop.free-shipping-over from application.yml
+// (enable with @ConfigurationPropertiesScan on the main class)
+@ConfigurationProperties(prefix = "shop")
+public record ShopProps(double taxRate, int freeShippingOver) {}
+
+// @Scope("prototype"): every injection / getBean() gets a fresh Cart
+@Component
+@Scope("prototype")
+public class Cart {
+  private final List<String> items = new ArrayList<>();
+  public void add(String sku) { items.add(sku); }
+}`, label: "injection & config" },
       { h: L("Web", "Web") },
       { list: [
         L("`@RestController`: `@Controller` + `@ResponseBody`; return values become JSON.", "`@RestController`: `@Controller` + `@ResponseBody` ค่าที่คืนกลายเป็น JSON"),
@@ -466,6 +554,64 @@ server:
         L("`@RestControllerAdvice` + `@ExceptionHandler`: turn exceptions into error responses for every controller.", "`@RestControllerAdvice` + `@ExceptionHandler`: แปลง exception เป็น error response ให้ทุก controller"),
         L("`@CrossOrigin`: allow a browser app on another origin to call this endpoint (CORS).", "`@CrossOrigin`: อนุญาตให้แอปบน browser จาก origin อื่นเรียก endpoint นี้ได้ (CORS)"),
       ]},
+      { p: L(
+        "The controller below is a full CRUD API for products. Read each method as 'verb + path → method': `GET /api/products/42` runs `get(42)`. The argument annotations say where each value comes from: `@PathVariable` from the URL path (`/42`), `@RequestParam` from the query string (`?page=0`), `@RequestBody` from the JSON body, and `@RequestHeader` from a header. PUT replaces the whole object, while PATCH changes only the fields sent. If nothing else is set, a successful method returns 200; `@ResponseStatus` changes that to 201 for create and 204 for delete. Errors are handled in one place: throwing `ProductNotFound` sends 404, and the advice class turns validation failures into a 400 with one message per field.",
+        "controller ข้างล่างคือ CRUD API ของสินค้าแบบครบ อ่านแต่ละ method เป็น 'verb + path → method' เช่น `GET /api/products/42` จะรัน `get(42)` annotation บน argument บอกว่าค่ามาจากไหน: `@PathVariable` จาก path ใน URL (`/42`), `@RequestParam` จาก query string (`?page=0`), `@RequestBody` จาก JSON body และ `@RequestHeader` จาก header PUT แทนที่ทั้ง object ส่วน PATCH แก้เฉพาะ field ที่ส่งมา ถ้าไม่ได้ตั้งอะไร method ที่สำเร็จจะคืน 200 ส่วน `@ResponseStatus` เปลี่ยนเป็น 201 ตอนสร้าง และ 204 ตอนลบ error จัดการที่เดียว: throw `ProductNotFound` จะส่ง 404 และ class advice แปลงการ validate ไม่ผ่านเป็น 400 พร้อมข้อความแยกตาม field",
+      )},
+      { code: `@RestController                                   // return values are written as JSON
+@RequestMapping("/api/products")                  // every path below starts with this
+@CrossOrigin(origins = "http://localhost:5173")   // let the Vite dev server call us
+public class ProductController {
+  private final ProductService service;
+  public ProductController(ProductService service) { this.service = service; }
+
+  // GET /api/products?page=0&size=20
+  @GetMapping
+  public List<Product> list(@RequestParam(defaultValue = "0") int page,
+                            @RequestParam(defaultValue = "20") int size) {
+    return service.page(page, size);
+  }
+
+  // GET /api/products/42
+  @GetMapping("/{id}")
+  public Product get(@PathVariable Long id) { return service.get(id); }
+
+  // POST /api/products  with a JSON body  -> 201 Created
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public Product create(@RequestBody NewProduct body,
+                        @RequestHeader("X-Request-Id") String requestId) {
+    return service.create(body);
+  }
+
+  @PutMapping("/{id}")     // replace the whole product
+  public Product replace(@PathVariable Long id, @RequestBody NewProduct body) { return service.replace(id, body); }
+
+  @PatchMapping("/{id}")   // change some fields
+  public Product patch(@PathVariable Long id, @RequestBody Map<String, Object> changes) { return service.patch(id, changes); }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete(@PathVariable Long id) { service.delete(id); }
+}
+
+// @ResponseStatus on an exception: throwing it sends 404
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ProductNotFound extends RuntimeException {
+  public ProductNotFound(Long id) { super("product " + id + " not found"); }
+}
+
+// @RestControllerAdvice + @ExceptionHandler: one place that shapes errors for all controllers
+@RestControllerAdvice
+public class ApiErrors {
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public Map<String, String> invalid(MethodArgumentNotValidException e) {
+    Map<String, String> errors = new HashMap<>();
+    e.getBindingResult().getFieldErrors().forEach(f -> errors.put(f.getField(), f.getDefaultMessage()));
+    return errors;
+  }
+}`, label: "web" },
       { h: L("Validation", "Validation") },
       { list: [
         L("`@Valid`: 'run the constraints on this argument'. Without it, nothing is checked.", "`@Valid`: 'ตรวจ constraint บน argument นี้' ถ้าไม่ใส่จะไม่มีอะไรถูกตรวจ"),
@@ -473,6 +619,35 @@ server:
         L("`@Size(min, max)` · `@Min` / `@Max` · `@Positive` · `@Email` · `@Pattern(regexp)` · `@Past` / `@Future`.", "`@Size(min, max)` · `@Min` / `@Max` · `@Positive` · `@Email` · `@Pattern(regexp)` · `@Past` / `@Future`"),
         L("`@Validated` on a class: validate `@RequestParam` / `@PathVariable` constraints and method parameters too.", "`@Validated` บน class: validate constraint ของ `@RequestParam` / `@PathVariable` และ parameter ของ method ด้วย"),
       ]},
+      { p: L(
+        "Validation takes two steps: put constraints on the fields (`@NotBlank`, `@Email`…), then tell Spring to check them with `@Valid` on the argument. People often forget the second step, and then nothing is checked. Note the difference between `@NotNull` (`\"\"` passes), `@NotEmpty` (`\"  \"` passes) and `@NotBlank` (needs at least one real character). A constraint placed straight on a parameter like `@PathVariable @Positive Long id` only runs if the class has `@Validated`.",
+        "การ validate มีสองขั้น: ใส่ constraint บน field (`@NotBlank`, `@Email`…) แล้วบอก Spring ให้ตรวจด้วย `@Valid` บน argument คนมักลืมขั้นที่สอง แล้วจะไม่มีอะไรถูกตรวจเลย สังเกตความต่างของ `@NotNull` (`\"\"` ผ่าน), `@NotEmpty` (`\"  \"` ผ่าน) และ `@NotBlank` (ต้องมีตัวอักษรจริงอย่างน้อยหนึ่งตัว) constraint ที่ใส่ตรงบน parameter เช่น `@PathVariable @Positive Long id` จะทำงานก็ต่อเมื่อ class มี `@Validated`",
+      )},
+      { code: `// Constraints live on the request DTO
+public record SignUp(
+  @NotBlank String name,                                   // not null, not "", not "   "
+  @NotNull @Email String email,
+  @Size(min = 8, max = 64) String password,
+  @Min(13) @Max(120) int age,
+  @Pattern(regexp = "^0\\\\d{9}$") String phone,             // Thai mobile: 0 + 9 digits
+  @Past LocalDate birthday,
+  @Future LocalDate trialEndsOn,
+  @NotEmpty List<String> interests,                         // at least one item
+  @Positive Integer referralCode
+) {}
+
+@RestController
+@RequestMapping("/api/users")
+@Validated                                               // needed for the @Positive on the path variable
+public class UserController {
+  // @Valid: run the constraints on SignUp; failure -> MethodArgumentNotValidException -> 400
+  @PostMapping
+  public UserDto signUp(@Valid @RequestBody SignUp body) { /* ... */ }
+
+  // @Validated on the class makes this check work; failure -> ConstraintViolationException
+  @GetMapping("/{id}")
+  public UserDto get(@PathVariable @Positive Long id) { /* ... */ }
+}`, label: "validation" },
       { h: L("Data (JPA)", "Data (JPA)") },
       { list: [
         L("`@Entity` `@Table(name)`: this class is a table.", "`@Entity` `@Table(name)`: class นี้คือตาราง"),
@@ -483,6 +658,72 @@ server:
         L("`@Transactional`: run the method in one transaction; roll back on runtime exceptions.", "`@Transactional`: รัน method ใน transaction เดียว และ rollback เมื่อเกิด runtime exception"),
         L("`@CreatedDate` `@LastModifiedDate` (with `@EnableJpaAuditing`): fill timestamps automatically.", "`@CreatedDate` `@LastModifiedDate` (คู่กับ `@EnableJpaAuditing`): ใส่เวลาให้อัตโนมัติ"),
       ]},
+      { p: L(
+        "One `Order` class describes the table, its columns and its links to other tables, and Hibernate writes the SQL. Read the relationship annotations from this class's side: `@ManyToOne Customer` means many orders belong to one customer. `@JoinColumn` names the foreign-key column, and `mappedBy` on `@OneToMany` says that the other side owns that column. Use `LAZY` on `@ManyToOne` so loading an order doesn't also load its customer every time. `@Query` is for queries too complex for derived method names, and `@Transactional` on `place()` makes the stock reservation and the save succeed or fail together.",
+        "class `Order` เดียวอธิบายตาราง คอลัมน์ และความเชื่อมโยงกับตารางอื่น แล้ว Hibernate เขียน SQL ให้ อ่าน annotation ความสัมพันธ์จากมุมของ class นี้: `@ManyToOne Customer` แปลว่าหลาย order เป็นของลูกค้าคนเดียว `@JoinColumn` ตั้งชื่อคอลัมน์ foreign key ส่วน `mappedBy` บน `@OneToMany` บอกว่าอีกฝั่งเป็นเจ้าของคอลัมน์นั้น ใช้ `LAZY` กับ `@ManyToOne` เพื่อไม่ให้โหลด customer ทุกครั้งที่โหลด order ส่วน `@Query` ใช้กับ query ที่ซับซ้อนเกินกว่าจะตั้งเป็นชื่อ method ได้ และ `@Transactional` บน `place()` ทำให้การจองสต็อกและการบันทึกสำเร็จหรือล้มเหลวไปพร้อมกัน",
+      )},
+      { code: `@Entity
+@Table(name = "orders")                            // "order" is a reserved word in SQL
+@EntityListeners(AuditingEntityListener.class)     // needed for @CreatedDate / @LastModifiedDate
+public class Order {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)   // database auto-increment
+  private Long id;
+
+  @Column(nullable = false, unique = true, length = 20)
+  private String code;
+
+  @Enumerated(EnumType.STRING)                     // stores "PAID", not 1
+  private Status status;
+
+  @ManyToOne(fetch = FetchType.LAZY)               // many orders -> one customer
+  @JoinColumn(name = "customer_id")                // the foreign-key column
+  private Customer customer;
+
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<OrderLine> lines = new ArrayList<>();
+
+  @OneToOne(cascade = CascadeType.ALL)
+  @JoinColumn(name = "shipment_id")
+  private Shipment shipment;
+
+  @ManyToMany
+  @JoinTable(name = "order_tags",
+             joinColumns = @JoinColumn(name = "order_id"),
+             inverseJoinColumns = @JoinColumn(name = "tag_id"))
+  private Set<Tag> tags = new HashSet<>();
+
+  @CreatedDate      private Instant createdAt;
+  @LastModifiedDate private Instant updatedAt;
+}
+
+public interface OrderRepository extends JpaRepository<Order, Long> {
+  // JPQL: talks about entities and fields, not tables
+  @Query("select o from Order o where o.customer.id = :customerId and o.status = :status")
+  List<Order> findFor(Long customerId, Status status);
+
+  // native SQL when you need database-specific features
+  @Query(value = "select * from orders where created_at > now() - interval '1 day'", nativeQuery = true)
+  List<Order> lastDay();
+}
+
+@Service
+public class OrderService {
+  private final OrderRepository orders;
+  private final StockService stock;
+  public OrderService(OrderRepository orders, StockService stock) { this.orders = orders; this.stock = stock; }
+
+  // both writes commit together, or neither does if a RuntimeException is thrown
+  @Transactional
+  public Order place(Order o) {
+    stock.reserve(o.getLines());
+    return orders.save(o);
+  }
+}
+
+@Configuration
+@EnableJpaAuditing   // turns on @CreatedDate / @LastModifiedDate
+public class JpaConfig {}`, label: "JPA" },
       { h: L("Behaviour added by proxies", "พฤติกรรมที่เพิ่มผ่าน proxy") },
       { p: L(
         "These annotations work because Spring wraps your bean in a proxy that runs extra code before and after the method. They all share the same trap as `@Transactional`: calls from inside the same class skip the proxy.",
@@ -494,6 +735,65 @@ server:
         L("`@Cacheable(\"users\")` (+ `@EnableCaching`): remember the result for the same arguments; `@CacheEvict` clears it.", "`@Cacheable(\"users\")` (+ `@EnableCaching`): จำผลลัพธ์สำหรับ argument เดิม และ `@CacheEvict` ล้างมัน"),
         L("`@PreAuthorize(\"hasRole('ADMIN')\")` (+ `@EnableMethodSecurity`): check permissions before the method runs.", "`@PreAuthorize(\"hasRole('ADMIN')\")` (+ `@EnableMethodSecurity`): ตรวจสิทธิ์ก่อน method ทำงาน"),
       ]},
+      { p: L(
+        "Each feature needs its `@Enable…` switch once, usually on a config class; otherwise the annotation is silently ignored. Then the method annotation does the work. With `@Async`, the caller gets control back right away. `@Scheduled` methods run on their own with no caller. `@Cacheable` skips the method body when the same argument comes again, and `@CacheEvict` clears the old value after an update. `@PreAuthorize` throws `AccessDeniedException` (403) before the method starts. The last class shows the trap: `nightly()` calls `build()` through `this`, not through Spring's proxy, so `@Async` never applies.",
+        "แต่ละ feature ต้องเปิดสวิตช์ `@Enable…` ครั้งเดียว ปกติไว้บน class config ไม่งั้น annotation จะถูกเมินเงียบๆ จากนั้น annotation บน method จะทำงาน: กับ `@Async` ผู้เรียกได้การควบคุมคืนทันที method ที่มี `@Scheduled` รันเองโดยไม่มีใครเรียก `@Cacheable` ข้ามตัว method เมื่อ argument เดิมมาอีก และ `@CacheEvict` ล้างค่าเก่าหลัง update `@PreAuthorize` throw `AccessDeniedException` (403) ก่อน method เริ่ม class สุดท้ายแสดงกับดัก: `nightly()` เรียก `build()` ผ่าน `this` ไม่ใช่ผ่าน proxy ของ Spring จึงไม่เป็น async",
+      )},
+      { code: `@Configuration
+@EnableAsync
+@EnableScheduling
+@EnableCaching
+@EnableMethodSecurity
+public class FeaturesConfig {}
+
+@Service
+public class MailService {
+  // the caller returns immediately; the email is sent on a background thread
+  @Async
+  public CompletableFuture<Void> sendWelcome(String to) {
+    // ... slow SMTP call ...
+    return CompletableFuture.completedFuture(null);
+  }
+}
+
+@Component
+public class Cleanup {
+  // every day at 03:00 (sec min hour day month weekday)
+  @Scheduled(cron = "0 0 3 * * *")
+  public void deleteExpiredSessions() { /* ... */ }
+
+  // 30 s after the previous run finished
+  @Scheduled(fixedDelay = 30_000)
+  public void retryFailedWebhooks() { /* ... */ }
+}
+
+@Service
+public class ProductCatalog {
+  // first call hits the database; later calls with the same id come from the cache
+  @Cacheable("products")
+  public Product find(Long id) { /* slow query */ }
+
+  // after an update, drop the stale cached copy
+  @CacheEvict(value = "products", key = "#p.id")
+  public Product update(Product p) { /* ... */ }
+}
+
+@Service
+public class AdminService {
+  @PreAuthorize("hasRole('ADMIN')")
+  public void banUser(Long userId) { /* ... */ }
+
+  // only the owner of the account (or an admin) may read it
+  @PreAuthorize("#userId == authentication.principal.id or hasRole('ADMIN')")
+  public Account account(Long userId) { /* ... */ }
+}
+
+// The trap: a call from inside the same class skips the proxy
+@Service
+public class ReportService {
+  public void nightly() { build(); }    // NOT async: 'this.build()' skips the proxy
+  @Async public void build() { /* ... */ }
+}`, label: "proxies" },
       { h: L("Testing", "การทดสอบ") },
       { list: [
         L("`@SpringBootTest`: start the whole app. Slow; use for a few end-to-end tests.", "`@SpringBootTest`: เปิดทั้งแอป ช้า ใช้กับเทสต์ end-to-end ไม่กี่ตัว"),
@@ -501,6 +801,47 @@ server:
         L("`@DataJpaTest`: only JPA and repositories, each test rolled back.", "`@DataJpaTest`: เฉพาะ JPA และ repository แต่ละเทสต์ rollback"),
         L("`@MockitoBean`: replace a bean in the test context with a Mockito mock.", "`@MockitoBean`: แทน bean ใน context ของเทสต์ด้วย mock ของ Mockito"),
       ]},
+      { p: L(
+        "Choose the smallest test that answers your question. `@WebMvcTest` starts only the web layer, so you check URLs, status codes and JSON shape while `@MockitoBean` replaces the service with a fake whose answers you script with `when(...)`. `@DataJpaTest` starts only JPA, to check that your queries and mappings really work against a database, and it rolls back after each test. `@SpringBootTest` starts everything, so keep it for a few smoke tests.",
+        "เลือกเทสต์ที่เล็กที่สุดที่ตอบคำถามได้ `@WebMvcTest` เปิดแค่ชั้น web ให้ตรวจ URL, status code และรูปแบบ JSON โดยที่ `@MockitoBean` แทน service ด้วยตัวปลอมที่เรากำหนดคำตอบเองด้วย `when(...)` `@DataJpaTest` เปิดแค่ JPA เพื่อตรวจว่า query และ mapping ทำงานกับ database จริง และ rollback หลังทุกเทสต์ ส่วน `@SpringBootTest` เปิดทุกอย่าง จึงเก็บไว้ใช้กับ smoke test ไม่กี่ตัว",
+      )},
+      { code: `// Whole app on a random port, called over real HTTP
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class ShopApplicationTests {
+  @Autowired TestRestTemplate http;      // field injection is fine in tests
+
+  @Test
+  void healthIsUp() {
+    assertThat(http.getForObject("/actuator/health", String.class)).contains("UP");
+  }
+}
+
+// Only ProductController + MVC; the service is a mock
+@WebMvcTest(ProductController.class)
+class ProductControllerTest {
+  @Autowired MockMvc mvc;
+  @MockitoBean ProductService service;
+
+  @Test
+  void returnsProduct() throws Exception {
+    when(service.get(1L)).thenReturn(new Product(1L, "Mug"));
+    mvc.perform(get("/api/products/1"))
+       .andExpect(status().isOk())
+       .andExpect(jsonPath("$.name").value("Mug"));
+  }
+}
+
+// Only JPA, on an in-memory/test database, rolled back after each test
+@DataJpaTest
+class OrderRepositoryTest {
+  @Autowired OrderRepository orders;
+
+  @Test
+  void savesAndFinds() {
+    Order saved = orders.save(new Order("A-1"));
+    assertThat(orders.findById(saved.getId())).isPresent();
+  }
+}`, label: "tests" },
       { h: L("All together", "ใช้ร่วมกัน") },
       { code: `@RestController
 @RequestMapping("/api/orders")

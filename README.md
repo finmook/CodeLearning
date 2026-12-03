@@ -2,9 +2,9 @@
 
 Syntax lessons, challenges and cheat sheets for interview prep, in English and Thai, with dark and light themes.
 
-**Tracks (21):**
+**Tracks (22):**
 
-- **My university courses:** Software Architecture · Software Engineering · Computer Security · Data Structures (C++) · Software-Defined Systems · Computer Networks · Data Science & Data Engineering
+- **My university courses:** Software Architecture · Software Engineering · Computer Security · Data Structures (C++) · Software-Defined Systems · Computer Networks · Data Science & Data Engineering · Pattern Recognition
 - **Languages:** Python · TypeScript · Go
 - **Backend:** Node.js · Spring Boot (+ Java) · Prisma · SQL · Redis
 - **Frontend:** Next.js · Angular
