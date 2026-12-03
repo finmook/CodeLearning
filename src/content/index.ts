@@ -20,6 +20,7 @@ import { network } from "./network";
 import { dsde } from "./dsde";
 import { softeng } from "./softeng";
 import { patrec } from "./patrec";
+import { statphys } from "./statphys";
 import type { Group, Stack } from "./types";
 
 export { problems } from "./problems";
@@ -32,7 +33,7 @@ export const stacks: Stack[] = [
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa,
-  swarch, softeng, compsec, cppds, sds, network, dsde, patrec,
+  swarch, softeng, compsec, cppds, sds, network, dsde, patrec, statphys,
 ];
 
 export const groups: Group[] = ["course", "language", "backend", "frontend", "devops", "fundamentals"];

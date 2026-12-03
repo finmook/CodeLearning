@@ -91,6 +91,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   dsde: { text: "DS", color: "#7c3aed" },
   softeng: { text: "SE", color: "#0f766e" },
   patrec: { text: "PR", color: "#9333ea" },
+  statphys: { text: "ST", color: "#0d9488" },
 };
 
 /** Small coloured monogram tile for a track. */
