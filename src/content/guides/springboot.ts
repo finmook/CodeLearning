@@ -1285,6 +1285,88 @@ public UserDto me(@AuthenticationPrincipal Jwt token) {
 @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
 @DeleteMapping("/{id}")
 public void delete(@PathVariable Long id) { service.delete(id); }` },
+      { h: L("What the login example doesn't show yet", "สิ่งที่ตัวอย่าง login ยังไม่ได้แสดง") },
+      { p: L(
+        "The code above is a minimal login example. A system that works for real needs more:",
+        "โค้ดข้างบนเป็นตัวอย่าง login แบบง่าย แต่ยังมีส่วนที่ต้องเตรียมเพิ่มเพื่อให้ระบบทำงานจริง เช่น:",
+      )},
+      { list: [
+        L("A **`JwtEncoder` bean** and the **signing-key configuration**: `AuthController` injects a `JwtEncoder`, but Spring Boot doesn't create one for you.", "**`JwtEncoder` Bean** และ **การตั้งค่า Signing Key**: `AuthController` ฉีด `JwtEncoder` เข้ามา แต่ Spring Boot ไม่ได้สร้างให้เอง"),
+        L("A **`JwtDecoder`** that verifies tokens with the **same key and algorithm** the encoder used.", "**`JwtDecoder`** ที่ตรวจ token ด้วย **key และ algorithm ที่สอดคล้องกัน** กับฝั่ง encoder"),
+        L("Setting **`iss` and `aud`** when you issue a token, so the decoder can check that it came from the intended **issuer** and was meant for the intended **audience**.", "การกำหนด **`iss` และ `aud`** ตอนออก token เพื่อให้ decoder ตรวจ **issuer** และ **audience** ตามที่ตั้งใจ"),
+        L("Handling **token expiration, rotation, revocation and password security**.", "การจัดการ **token expiration, rotation, revocation และ password security**"),
+        L("Making the **JWT claims match the authorization rules** (e.g. a `scope` claim becomes `SCOPE_…`, but `hasRole` expects `ROLE_…`).", "การกำหนดให้ **JWT claims ตรงกับ authorization rules** (เช่น claim `scope` กลายเป็น `SCOPE_…` แต่ `hasRole` ต้องการ `ROLE_…`)"),
+      ]},
+      { h: L("Encoder, decoder, issuer and audience", "Encoder, decoder, issuer และ audience") },
+      { code: `@Configuration
+public class JwtConfig {
+  static final String ISSUER = "https://api.example.com";
+  static final String AUDIENCE = "my-api";
+
+  // one shared HMAC key, at least 256 bits, loaded from config/env — never hard-coded
+  @Bean
+  SecretKey jwtKey(@Value("\${app.jwt.secret}") String base64Secret) {
+    return new SecretKeySpec(Base64.getDecoder().decode(base64Secret), "HmacSHA256");
+  }
+
+  @Bean
+  JwtEncoder jwtEncoder(SecretKey key) {
+    return new NimbusJwtEncoder(new ImmutableSecret<>(key));
+  }
+
+  @Bean
+  JwtDecoder jwtDecoder(SecretKey key) {
+    NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)
+        .macAlgorithm(MacAlgorithm.HS256)        // same algorithm as the encoder
+        .build();
+    OAuth2TokenValidator<Jwt> issuer = JwtValidators.createDefaultWithIssuer(ISSUER); // also checks exp/nbf
+    OAuth2TokenValidator<Jwt> audience = new JwtClaimValidator<List<String>>(
+        JwtClaimNames.AUD, aud -> aud != null && aud.contains(AUDIENCE));
+    decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(issuer, audience));
+    return decoder;
+  }
+}
+
+// In AuthController.login: add iss, aud and iat, and say which algorithm to sign with
+Instant now = Instant.now();
+var claims = JwtClaimsSet.builder()
+    .issuer(JwtConfig.ISSUER)
+    .audience(List.of(JwtConfig.AUDIENCE))
+    .subject(u.getId().toString())
+    .issuedAt(now)
+    .expiresAt(now.plus(Duration.ofMinutes(15)))   // short-lived access token
+    .claim("roles", List.of(u.getRole()))          // e.g. ["ADMIN"]
+    .build();
+var header = JwsHeader.with(MacAlgorithm.HS256).build();
+String token = jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();` },
+      { warn: L(
+        "With an HMAC key you **must** pass the `JwsHeader` with `HS256`. Without it the encoder tries the default RS256, finds no matching key and fails. For several services, prefer an RSA/EC key pair: only the auth service holds the private key, and the others verify with the public key (or a JWK Set URI).",
+        "ถ้าใช้ HMAC key **ต้อง** ส่ง `JwsHeader` ที่เป็น `HS256` ไม่เช่นนั้น encoder จะลองใช้ RS256 ซึ่งเป็นค่าเริ่มต้น หา key ที่ตรงไม่เจอ แล้วล้มเหลว ถ้ามีหลาย service ควรใช้ key pair แบบ RSA/EC: เฉพาะ auth service ถือ private key ส่วน service อื่นตรวจด้วย public key (หรือ JWK Set URI)",
+      )},
+      { h: L("Making claims match the authorization rules", "ทำให้ claims ตรงกับ authorization rules") },
+      { code: `// map the "roles" claim to ROLE_ADMIN, ROLE_USER… so hasRole("ADMIN") works
+@Bean
+JwtAuthenticationConverter jwtAuthenticationConverter() {
+  var authorities = new JwtGrantedAuthoritiesConverter();
+  authorities.setAuthoritiesClaimName("roles");
+  authorities.setAuthorityPrefix("ROLE_");
+  var converter = new JwtAuthenticationConverter();
+  converter.setJwtGrantedAuthoritiesConverter(authorities);
+  return converter;
+}
+// now .hasRole("ADMIN") and @PreAuthorize("hasRole('ADMIN')") both match` },
+      { h: L("Expiration, rotation, revocation and passwords", "Expiration, rotation, revocation และรหัสผ่าน") },
+      { list: [
+        L("**Expiration:** keep access tokens short (5–15 min) and always set `exp`. The decoder rejects expired tokens automatically.", "**Expiration:** ให้ access token อายุสั้น (5–15 นาที) และใส่ `exp` เสมอ decoder จะปฏิเสธ token ที่หมดอายุให้เอง"),
+        L("**Refresh-token rotation:** issue a long-lived refresh token stored server-side (hashed). Each time it is used, replace it with a new one; if an old one is reused, treat it as theft and revoke the whole family.", "**Refresh-token rotation:** ออก refresh token อายุยาวที่เก็บฝั่ง server (แบบ hash) ทุกครั้งที่ใช้ให้เปลี่ยนเป็นตัวใหม่ ถ้ามีการใช้ตัวเก่าซ้ำให้ถือว่าถูกขโมยและยกเลิกทั้งชุด"),
+        L("**Revocation:** a JWT stays valid until `exp`. To log someone out early, delete their refresh token, and if needed keep a denylist of `jti` values or a per-user token version that the server checks.", "**Revocation:** JWT ใช้ได้จนถึง `exp` ถ้าจะ logout ก่อนกำหนด ให้ลบ refresh token และถ้าจำเป็นให้เก็บ denylist ของ `jti` หรือเลข token version ต่อผู้ใช้ให้ server ตรวจ"),
+        L("**Key rotation:** add a `kid` header and publish old and new keys together for a while, so tokens signed with the old key keep working until they expire.", "**Key rotation:** ใส่ header `kid` และเปิดให้ใช้ key เก่ากับใหม่พร้อมกันระยะหนึ่ง เพื่อให้ token ที่เซ็นด้วย key เก่ายังใช้ได้จนหมดอายุ"),
+        L("**Password security:** BCrypt (or Argon2), rate-limit or lock out repeated failed logins, enforce a minimum length, and serve everything over HTTPS.", "**Password security:** ใช้ BCrypt (หรือ Argon2) จำกัดจำนวนครั้งหรือล็อกเมื่อ login ผิดซ้ำๆ กำหนดความยาวขั้นต่ำ และใช้ HTTPS ทั้งหมด"),
+      ]},
+      { warn: L(
+        "For a real app that needs full **OAuth2/OIDC**, writing your own login controller that issues JWTs is **not** the same as running a standards-compliant **OAuth2 Authorization Server**. That means authorization-code + PKCE flows, consent, client registration, discovery and JWKS endpoints, token introspection and revocation. Use **Spring Authorization Server** or an identity provider such as Keycloak, Auth0 or Cognito for that.",
+        "สำหรับแอปจริงที่ต้องการ **OAuth2/OIDC** เต็มรูปแบบ การเขียน login controller เพื่อออก JWT เอง **ไม่ได้เท่ากับ** การสร้าง **OAuth2 Authorization Server** ที่รองรับมาตรฐานทั้งหมด เช่น authorization code + PKCE, consent, client registration, discovery และ JWKS endpoint, token introspection และ revocation ให้ใช้ **Spring Authorization Server** หรือ identity provider อย่าง Keycloak, Auth0 หรือ Cognito",
+      )},
       { h: L("Sessions or JWT?", "Session หรือ JWT?") },
       { list: [
         L("**Session cookie:** the server stores who's logged in; logout is instant; needs CSRF protection. Great for a server-rendered site or a single backend.", "**Session cookie:** server เก็บว่าใคร login อยู่ logout มีผลทันที ต้องป้องกัน CSRF เหมาะกับเว็บที่ render ฝั่ง server หรือ backend ตัวเดียว"),
