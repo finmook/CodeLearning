@@ -36,19 +36,88 @@ typeof [1, 2]      // "object"   → use Array.isArray([1, 2])
 typeof (() => 1)   // "function"`, lang: "js" },
       { h: L("Numbers", "ตัวเลข") },
       { p: L(
-        "There is one `number` type: a 64-bit float. Integers are exact up to `Number.MAX_SAFE_INTEGER` (about 9 × 10¹⁵); beyond that use `bigint`. Decimal fractions are approximate, so never compare money with `===` after arithmetic; store cents as integers instead. Dividing by zero gives `Infinity`, and invalid maths gives `NaN`, which is not equal even to itself.",
-        "มี type `number` ตัวเดียว คือ float 64 bit จำนวนเต็มแม่นยำถึง `Number.MAX_SAFE_INTEGER` (ประมาณ 9 × 10¹⁵) เกินกว่านั้นให้ใช้ `bigint` ทศนิยมเป็นค่าประมาณ จึงห้ามเทียบเงินด้วย `===` หลังคำนวณ ให้เก็บเป็นสตางค์แบบจำนวนเต็มแทน หารด้วยศูนย์ได้ `Infinity` และการคำนวณที่ไม่ถูกต้องได้ `NaN` ซึ่งไม่เท่ากับแม้แต่ตัวเอง",
+        "Java has `int`, `long` and `double`. JavaScript has just **one** number type, `number`, for everything: `5`, `-3` and `5.5` are all the same type. Internally every `number` is a 64-bit floating-point value (the same as Java's `double`). That one design choice explains all five surprises below.",
+        "Java มี `int`, `long`, `double` แยกกัน แต่ JavaScript มี type ตัวเลขแค่ **ตัวเดียว** คือ `number` ใช้กับทุกอย่าง `5`, `-3` และ `5.5` เป็น type เดียวกันหมด ข้างในเครื่อง `number` ทุกตัวเก็บเป็นทศนิยมแบบ float 64 bit (แบบเดียวกับ `double` ของ Java) เรื่องนี้เรื่องเดียวอธิบายความแปลก 5 ข้อด้านล่างได้ทั้งหมด",
       )},
-      { code: `0.1 + 0.2 === 0.3          // false (0.30000000000000004)
+      { list: [
+        L(
+          "**1. Decimals are slightly off.** The computer stores numbers in binary, and `0.1` cannot be written exactly in binary, just as 1/3 cannot be written exactly in decimal (0.3333…). So `0.1 + 0.2` gives `0.30000000000000004`, not `0.3`, and comparing it with `=== 0.3` is false. **For money**, don't store `10.50` baht; store `1050` satang as a whole number, do the maths on whole numbers, and divide by 100 only when you display it.",
+          "**1. ทศนิยมคลาดเคลื่อนนิดหน่อย** คอมพิวเตอร์เก็บตัวเลขเป็นเลขฐานสอง และ `0.1` เขียนเป็นฐานสองแบบเป๊ะๆ ไม่ได้ เหมือนที่ 1/3 เขียนเป็นทศนิยมแบบเป๊ะๆ ไม่ได้ (0.3333… ไม่มีวันจบ) ผลคือ `0.1 + 0.2` ได้ `0.30000000000000004` ไม่ใช่ `0.3` เอาไปเทียบ `=== 0.3` จึงได้ false **เรื่องเงิน** อย่าเก็บ `10.50` บาท ให้เก็บเป็น `1050` สตางค์ (จำนวนเต็ม) คำนวณด้วยจำนวนเต็ม แล้วค่อยหาร 100 ตอนแสดงผล",
+        ),
+        L(
+          "**2. Very large whole numbers lose precision.** Whole numbers are exact only up to `Number.MAX_SAFE_INTEGER` = 9,007,199,254,740,991 (about 9 quadrillion). Above that, nearby numbers collapse into the same value, so `2 ** 53 + 1 === 2 ** 53` is true. For bigger values, such as some database IDs, use `bigint` by adding `n` to the end: `9007199254740993n`.",
+          "**2. จำนวนเต็มที่ใหญ่มากๆ จะไม่แม่น** จำนวนเต็มแม่นยำได้ถึง `Number.MAX_SAFE_INTEGER` = 9,007,199,254,740,991 (ราวๆ 9 พันล้านล้าน) เกินจากนี้ ตัวเลขที่อยู่ติดกันจะกลายเป็นค่าเดียวกัน เช่น `2 ** 53 + 1 === 2 ** 53` ได้ true ถ้าต้องใช้เลขใหญ่กว่านี้ (เช่น ID บางแบบในฐานข้อมูล) ให้ใช้ `bigint` โดยเติม `n` ท้ายตัวเลข เช่น `9007199254740993n`",
+        ),
+        L(
+          "**3. Turning text into a number: `Number` vs `parseInt`.** `Number(\"42px\")` is strict: the *whole* text must be a number, otherwise you get `NaN`. `parseInt(\"42px\", 10)` is lenient: it reads digits from the left and stops at the first non-digit, giving `42`. The `10` means 'read it as base 10'.",
+          "**3. แปลงข้อความเป็นตัวเลข: `Number` กับ `parseInt` ต่างกัน** `Number(\"42px\")` เข้มงวด ข้อความ *ทั้งก้อน* ต้องเป็นตัวเลข ไม่งั้นได้ `NaN` ส่วน `parseInt(\"42px\", 10)` ผ่อนปรน อ่านตัวเลขจากซ้ายไปเรื่อยๆ แล้วหยุดเมื่อเจอตัวที่ไม่ใช่ตัวเลข จึงได้ `42` เลข `10` หมายถึง 'อ่านเป็นเลขฐานสิบ'",
+        ),
+        L(
+          "**4. Two special values: `Infinity` and `NaN`.** JavaScript doesn't crash on bad maths; it returns a special value instead. `1 / 0` gives `Infinity`. Something that makes no sense, such as `0 / 0` or `Number(\"abc\")`, gives `NaN` ('Not a Number'). The odd part: `NaN === NaN` is **false**, so you can't check for it with `===`. Use `Number.isNaN(x)` instead.",
+          "**4. ค่าพิเศษสองตัว: `Infinity` และ `NaN`** JavaScript ไม่ crash เวลาคำนวณผิด แต่คืนค่าพิเศษมาแทน `1 / 0` ได้ `Infinity` (อนันต์) ส่วนการคำนวณที่ไม่มีความหมาย เช่น `0 / 0` หรือ `Number(\"abc\")` ได้ `NaN` (ย่อจาก Not a Number = 'ไม่ใช่ตัวเลข') จุดที่แปลกคือ `NaN === NaN` ได้ **false** (มันไม่เท่ากับแม้แต่ตัวเอง) จึงใช้ `===` ตรวจไม่ได้ ต้องใช้ `Number.isNaN(x)` แทน",
+        ),
+        L(
+          "**5. Division always keeps the decimal.** In Java `7 / 2` is `3`, but in JavaScript it is `3.5`, because there is no separate integer type. To drop the decimal part, wrap it: `Math.floor(7 / 2)` gives `3`.",
+          "**5. การหารได้ทศนิยมเสมอ** ใน Java `7 / 2` ได้ `3` แต่ใน JavaScript ได้ `3.5` เพราะไม่มี type จำนวนเต็มแยก ถ้าอยากตัดเศษทิ้งให้ครอบด้วย `Math.floor(7 / 2)` จะได้ `3`",
+        ),
+      ]},
+      { code: `// 1. decimals are slightly off
+0.1 + 0.2                  // 0.30000000000000004
+0.1 + 0.2 === 0.3          // false
+10 + 20                    // 30 → do money in satang (whole numbers)
+
+// 2. huge whole numbers
+2 ** 53 + 1 === 2 ** 53    // true  ← precision lost
+2n ** 53n + 1n             // 9007199254740993n  ← bigint is exact
+
+// 3. text → number
 Number("42")               // 42
-Number("42px")             // NaN
-parseInt("42px", 10)       // 42
-Number.isNaN(NaN)          // true   (NaN === NaN is false)
-Math.floor(7 / 2)          // 3      (no integer division operator)`, lang: "js" },
+Number("42px")             // NaN   (whole text must be a number)
+parseInt("42px", 10)       // 42    (reads digits until it stops)
+
+// 4. special values
+1 / 0                      // Infinity
+Number("abc")              // NaN
+NaN === NaN                // false ← can't test NaN with ===
+Number.isNaN(NaN)          // true  ← use this instead
+
+// 5. division
+7 / 2                      // 3.5
+Math.floor(7 / 2)          // 3`, lang: "js" },
       { h: L("== versus ===", "== กับ ===") },
       { p: L(
-        "`==` converts types before comparing, with rules few people remember: `\"\" == 0` is true and `\"0\" == false` is true. `===` compares without conversion. Always use `===`. The one accepted exception is `x == null`, which is true for both `null` and `undefined`.",
-        "`==` แปลง type ก่อนเปรียบเทียบด้วยกฎที่น้อยคนจำได้: `\"\" == 0` เป็น true และ `\"0\" == false` เป็น true ส่วน `===` เปรียบเทียบโดยไม่แปลง ให้ใช้ `===` เสมอ ข้อยกเว้นเดียวที่ยอมรับกันคือ `x == null` ซึ่งเป็น true ทั้งกับ `null` และ `undefined`",
+        "Both check whether two values are equal. The difference is what happens when the two values are **different types**, such as a string and a number:",
+        "ทั้งคู่ใช้ตรวจว่าสองค่าเท่ากันไหม ต่างกันตรงที่ถ้าสองค่านั้นเป็น **type ต่างกัน** (เช่น string กับ number) จะทำอย่างไร:",
+      )},
+      { list: [
+        L(
+          "**`===` (strict equality)** says: different types → `false`, full stop. `\"5\" === 5` is false because one is text and one is a number. Simple and predictable.",
+          "**`===` (เท่ากันแบบเข้มงวด)** ถ้า type ต่างกัน → `false` ทันที จบ `\"5\" === 5` ได้ false เพราะตัวหนึ่งเป็นข้อความ อีกตัวเป็นตัวเลข เรียบง่าย เดาผลได้",
+        ),
+        L(
+          "**`==` (loose equality)** says: different types → first **convert** them to the same type (usually to numbers), then compare. `\"5\" == 5` is true because `\"5\"` is turned into `5` first.",
+          "**`==` (เท่ากันแบบหลวม)** ถ้า type ต่างกัน → **แปลง** ให้เป็น type เดียวกันก่อน (ส่วนใหญ่แปลงเป็นตัวเลข) แล้วค่อยเทียบ `\"5\" == 5` ได้ true เพราะ `\"5\"` ถูกแปลงเป็น `5` ก่อน",
+        ),
+      ]},
+      { p: L(
+        "That hidden conversion is where the surprises come from. Follow it step by step:",
+        "การแปลงที่แอบเกิดขึ้นนี่แหละที่ทำให้ได้ผลแปลกๆ ลองไล่ทีละขั้น:",
+      )},
+      { code: `// "" == 0
+//   "" is a string, 0 is a number → convert "" to a number
+//   Number("") is 0  → 0 == 0 → true   (surprise: empty text "equals" zero)
+
+// "0" == false
+//   false is converted to a number → 0
+//   "0" is converted to a number   → 0
+//   0 == 0 → true                         (surprise: the text "0" "equals" false)
+
+// with === there is no conversion, so both are simply false:
+"" === 0        // false  (string vs number)
+"0" === false   // false  (string vs boolean)`, lang: "js" },
+      { tip: L(
+        "Rule: **always use `===`** (and `!==`). There is one common, accepted use of `==`: `x == null` is a shortcut for `x === null || x === undefined`, i.e. 'is x missing?'.",
+        "กฎ: **ใช้ `===` เสมอ** (และ `!==`) มีกรณีเดียวที่คนยอมให้ใช้ `==` คือ `x == null` ซึ่งเป็นทางลัดของ `x === null || x === undefined` แปลว่า 'x ไม่มีค่าใช่ไหม'",
       )},
       { h: L("Truthy and falsy", "Truthy และ falsy") },
       { p: L(
