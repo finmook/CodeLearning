@@ -121,12 +121,104 @@ Math.floor(7 / 2)          // 3`, lang: "js" },
       )},
       { h: L("Truthy and falsy", "Truthy และ falsy") },
       { p: L(
-        "In an `if`, any value is converted to a boolean. Exactly these are **falsy**: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` and `NaN`. Everything else is truthy, including `\"0\"`, `[]` and `{}`. This causes bugs when `0` or an empty string is a valid value, which is why `??` exists.",
-        "ใน `if` ค่าใดๆ จะถูกแปลงเป็น boolean ค่าที่เป็น **falsy** มีแค่: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` และ `NaN` ที่เหลือเป็น truthy ทั้งหมด รวมถึง `\"0\"`, `[]` และ `{}` เรื่องนี้ทำให้เกิดบั๊กเมื่อ `0` หรือ string ว่างเป็นค่าที่ถูกต้อง นี่คือเหตุผลที่มี `??`",
+        "In Java, `if` only accepts a real `boolean`; `if (5)` doesn't compile. JavaScript accepts **any** value in an `if` and quietly converts it to `true` or `false` first, as if you had written `Boolean(x)`. A value that turns into `false` is called **falsy**; a value that turns into `true` is called **truthy**.",
+        "ใน Java `if` รับได้แค่ `boolean` จริงๆ เขียน `if (5)` จะ compile ไม่ผ่าน แต่ JavaScript รับค่า **อะไรก็ได้** ใน `if` แล้วแอบแปลงเป็น `true` หรือ `false` ก่อน เหมือนเราเขียน `Boolean(x)` ค่าที่แปลงแล้วได้ `false` เรียกว่า **falsy** ค่าที่แปลงแล้วได้ `true` เรียกว่า **truthy**",
       )},
-      { code: `const port = Number(process.env.PORT) || 3000;   // fine: 0 isn't a valid port
-const qty = input.qty ?? 1;                       // keeps 0; only null/undefined fall back
-const city = user?.address?.city;                 // undefined instead of a crash`, lang: "js" },
+      { p: L(
+        "The falsy list is short, so memorise it. There are exactly 8: `false`, `0`, `-0`, `0n` (bigint zero), `\"\"` (empty string), `null`, `undefined` and `NaN`. **Everything else is truthy**, including some that look 'empty':",
+        "รายการ falsy สั้นมาก ท่องจำได้เลย มีแค่ 8 ตัว: `false`, `0`, `-0`, `0n` (ศูนย์แบบ bigint), `\"\"` (string ว่าง), `null`, `undefined` และ `NaN` **นอกนั้นเป็น truthy หมด** รวมถึงค่าที่ดูเหมือน 'ว่าง' ด้วย:",
+      )},
+      { code: `// the 8 falsy values
+Boolean(false)       // false
+Boolean(0)           // false
+Boolean("")          // false
+Boolean(null)        // false
+Boolean(undefined)   // false
+Boolean(NaN)         // false   (also -0 and 0n)
+
+// these LOOK empty but are truthy
+Boolean("0")         // true  ← a string with one character in it, not the number 0
+Boolean(" ")         // true  ← a space is still a character
+Boolean([])          // true  ← an empty array is still an object
+Boolean({})          // true  ← an empty object is still an object
+
+if ([]) console.log("runs!")   // prints, because [] is truthy
+if (list.length) { ... }       // the right way to ask "is the array non-empty?"`, lang: "js" },
+      { h: L("How || picks a default", "|| เลือกค่า default อย่างไร") },
+      { p: L(
+        "`a || b` is not just 'or' for booleans. It reads left to right and **returns a value**: if `a` is truthy it returns `a`; otherwise it returns `b`. People use it to say 'use this value, or a default if it's missing'. Let's step through `Number(process.env.PORT) || 3000`. Remember that `process.env.PORT` is always a **string** (or `undefined` if not set):",
+        "`a || b` ไม่ได้ใช้แค่กับ boolean มันอ่านจากซ้ายไปขวาแล้ว **คืนค่าออกมา**: ถ้า `a` เป็น truthy คืน `a` ถ้าไม่ใช่ คืน `b` คนจึงใช้มันเพื่อบอกว่า 'ใช้ค่านี้ ถ้าไม่มีก็ใช้ค่า default' ลองไล่ `Number(process.env.PORT) || 3000` ทีละขั้น จำไว้ว่า `process.env.PORT` เป็น **string** เสมอ (หรือเป็น `undefined` ถ้าไม่ได้ตั้งค่า):",
+      )},
+      { code: `const port = Number(process.env.PORT) || 3000;
+
+// case A: PORT="8080"
+//   Number("8080")   → 8080
+//   8080 is truthy   → || returns the left side → port = 8080   ✅
+
+// case B: PORT not set
+//   Number(undefined) → NaN
+//   NaN is falsy      → || returns the right side → port = 3000 ✅
+
+// case C: PORT="0"
+//   Number("0") → 0
+//   0 is falsy  → || returns the right side → port = 3000
+//   That's OK here: port 0 is not something we'd want anyway.`, lang: "js" },
+      { h: L("The bug: when 0 is a real answer", "บั๊ก: เมื่อ 0 เป็นคำตอบที่ถูกต้อง") },
+      { p: L(
+        "Case C was fine for a port, but now imagine a shopping cart where the user typed quantity `0`. With `||`, the `0` is falsy, so it gets **thrown away** and replaced with the default. `||` can't tell 'missing' apart from 'zero' or 'empty string'.",
+        "กรณี C ไม่เป็นไรสำหรับ port แต่ลองนึกถึงตะกร้าสินค้าที่ผู้ใช้กรอกจำนวน `0` ถ้าใช้ `||` ค่า `0` เป็น falsy จึงถูก **ทิ้ง** แล้วแทนด้วยค่า default `||` แยกไม่ออกว่า 'ไม่มีค่า' กับ 'เป็นศูนย์' หรือ 'string ว่าง' ต่างกัน",
+      )},
+      { p: L(
+        "`a ?? b` (the **nullish coalescing** operator) fixes this. It falls back to `b` **only** when `a` is `null` or `undefined`, i.e. truly missing. `0`, `\"\"` and `false` are kept as they are.",
+        "`a ?? b` (เรียกว่า **nullish coalescing**) แก้ปัญหานี้ มันใช้ `b` **เฉพาะ** ตอนที่ `a` เป็น `null` หรือ `undefined` เท่านั้น คือไม่มีค่าจริงๆ ส่วน `0`, `\"\"` และ `false` จะถูกเก็บไว้ตามเดิม",
+      )},
+      { code: `// user typed 0
+input.qty = 0;
+input.qty || 1      // 0 is falsy           → 1   ❌ the user's 0 is lost
+input.qty ?? 1      // 0 is not null/undef  → 0   ✅ kept
+
+// user didn't send qty at all
+input.qty = undefined;
+input.qty || 1      // → 1  ✅
+input.qty ?? 1      // → 1  ✅ (same result when it's really missing)
+
+// same idea with text
+const nickname = "";
+nickname || "Anonymous"   // "Anonymous"  (empty string thrown away)
+nickname ?? "Anonymous"   // ""           (empty string kept)`, lang: "js" },
+      { tip: L(
+        "How to choose: use `??` by default. Use `||` only when you *want* `0`, `\"\"` and `false` to also be replaced, as in the port example.",
+        "วิธีเลือก: ใช้ `??` เป็นหลัก ใช้ `||` เฉพาะตอนที่ *อยากให้* `0`, `\"\"` และ `false` ถูกแทนด้วย default ด้วย เหมือนตัวอย่าง port",
+      )},
+      { h: L("?. : reading deep properties safely", "?. : อ่าน property ลึกๆ อย่างปลอดภัย") },
+      { p: L(
+        "Reading a property of `undefined` or `null` crashes the program. If a user has no address, `user.address` is `undefined`, and then `.city` on it throws `TypeError: Cannot read properties of undefined (reading 'city')`. **Optional chaining** `?.` checks first: if the thing on its left is `null` or `undefined`, it stops and gives back `undefined` instead of crashing.",
+        "การอ่าน property ของ `undefined` หรือ `null` ทำให้โปรแกรม crash ถ้า user ไม่มีที่อยู่ `user.address` จะเป็น `undefined` แล้วพอ `.city` ต่อจะเกิด error `TypeError: Cannot read properties of undefined (reading 'city')` **Optional chaining** `?.` จะเช็คก่อน: ถ้าสิ่งที่อยู่ทางซ้ายเป็น `null` หรือ `undefined` จะหยุดแล้วคืน `undefined` แทนที่จะ crash",
+      )},
+      { code: `const user = { name: "Mook" };     // no address
+
+user.address.city
+//   user.address → undefined
+//   undefined.city → 💥 TypeError, program crashes
+
+user?.address?.city
+//   user is an object      → keep going: user.address → undefined
+//   undefined?.            → stop here, the whole thing is undefined
+//   result: undefined (no crash)
+
+// it's the short form of:
+user && user.address && user.address.city
+
+// combine with ?? to get a default:
+const city = user?.address?.city ?? "unknown";   // "unknown"
+
+// also works for methods and array indexes:
+user.greet?.()        // call only if greet exists
+orders?.[0]?.total    // first order's total, or undefined`, lang: "js" },
+      { warn: L(
+        "Don't put `?.` everywhere. Use it only where the value is **allowed** to be missing. If `user` must always exist, write `user.address?.city`: a crash on a missing `user` tells you about a real bug instead of hiding it.",
+        "อย่าใส่ `?.` ทุกที่ ใช้เฉพาะตรงที่ค่า **มีสิทธิ์** หายไปได้จริงๆ ถ้า `user` ต้องมีเสมอ ให้เขียน `user.address?.city` เพราะถ้า `user` หายแล้ว crash จะบอกเราว่ามีบั๊กจริง แทนที่จะซ่อนมันไว้",
+      )},
       { h: L("null and undefined", "null และ undefined") },
       { p: L(
         "`undefined` means 'never set': a missing property, a function with no `return`, an argument that wasn't passed. `null` means 'deliberately empty', and you set it yourself. JSON has `null` but no `undefined`; `JSON.stringify` drops properties whose value is `undefined`.",
