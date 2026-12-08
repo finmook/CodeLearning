@@ -279,15 +279,108 @@ Object.groupBy(orders, o => o.user);                      // { ada: [...], bob: 
         "Objects are records: a fixed shape like a user or a config. Destructuring pulls fields out, and the spread operator builds updated copies without changing the original, which is how most Node and React code 'edits' data.",
         "object คือ record: รูปร่างคงที่ เช่นผู้ใช้หรือ config destructuring ดึง field ออกมา และ spread operator สร้างสำเนาที่อัปเดตโดยไม่แก้ตัวเดิม ซึ่งเป็นวิธีที่โค้ด Node และ React ส่วนใหญ่ใช้ 'แก้' ข้อมูล",
       )},
+      { p: L(
+        "In Java you'd write a `class User` with fields first, then `new User(...)`. In JavaScript you can just write the object directly with `{ key: value }`. Each `key: value` pair is called a **property**. You read a property with a dot, or with square brackets when the key is in a variable. Reading a key that doesn't exist does **not** crash; it gives `undefined`.",
+        "ใน Java ต้องเขียน `class User` พร้อม field ก่อน แล้วค่อย `new User(...)` แต่ใน JavaScript เขียน object ตรงๆ ได้เลยด้วย `{ key: value }` แต่ละคู่ `key: value` เรียกว่า **property** อ่านค่าด้วยจุด หรือใช้วงเล็บเหลี่ยมเมื่อชื่อ key อยู่ในตัวแปร การอ่าน key ที่ไม่มีอยู่ **ไม่** crash แต่จะได้ `undefined`",
+      )},
       { code: `const user = { id: 7, name: "Ada", role: "admin" };
 
-const { name, role = "user" } = user;           // destructure with a default
-const updated = { ...user, name: "Ada L." };    // copy with one field changed
-const { role: _, ...publicUser } = user;        // copy without 'role'
+user.name          // "Ada"     ← dot: when you know the key while writing code
+const k = "role";
+user[k]            // "admin"   ← brackets: when the key is inside a variable
+user.email         // undefined ← no such key, but no crash either
 
-Object.keys(user);        // ["id", "name", "role"]
-Object.entries(user);     // [["id", 7], ["name", "Ada"], ...]
-"name" in user;           // true`, lang: "js" },
+user.name = "Bob"  // allowed even though user is const!
+//  const only stops you doing  user = somethingElse
+//  it does NOT freeze what's inside the object`, lang: "js" },
+      { h: L("Destructuring: pulling fields out", "Destructuring: ดึง field ออกมา") },
+      { p: L(
+        "Destructuring is a shortcut for 'make variables with the same names as these keys'. The `{ }` on the **left** of `=` doesn't build an object; it says which keys to take out. A default after `=` is used only when that key is `undefined` (missing).",
+        "destructuring คือทางลัดของ 'สร้างตัวแปรชื่อเดียวกับ key เหล่านี้' เครื่องหมาย `{ }` ที่อยู่ **ซ้าย** ของ `=` ไม่ได้สร้าง object แต่บอกว่าจะดึง key ไหนออกมา ค่า default หลัง `=` จะถูกใช้เฉพาะตอนที่ key นั้นเป็น `undefined` (ไม่มี)",
+      )},
+      { code: `const { name, role = "user" } = user;
+
+// is exactly the same as writing:
+const name = user.name;                                  // "Ada"
+const role = user.role !== undefined ? user.role : "user"; // "admin" (exists, so default ignored)
+
+// with an object that has no role:
+const { role: r2 = "user" } = { id: 8, name: "Bob" };    // r2 = "user" (missing → default)
+
+// rename while pulling out:  key: newName
+const { name: userName } = user;   // makes a variable called userName = "Ada"
+
+// very common in function parameters:
+function greet({ name, role = "user" }) {
+  return \`\${name} (\${role})\`;
+}
+greet(user);   // "Ada (admin)"`, lang: "js" },
+      { h: L("Spread: copying with a change", "Spread: copy พร้อมแก้บางค่า") },
+      { p: L(
+        "Objects are shared by reference: `const b = a` does **not** copy, both names point to the same object, so changing `b` also changes `a`. To make a real copy, use spread `...`. Inside `{ }`, `...user` means 'paste all of user's properties here'. If the same key appears twice, **the later one wins**, which is how you change one field.",
+        "object แชร์กันตาม reference: `const b = a` **ไม่ได้** copy ทั้งสองชื่อชี้ไปที่ object ตัวเดียวกัน แก้ `b` ก็คือแก้ `a` ด้วย ถ้าอยาก copy จริงๆ ให้ใช้ spread `...` ภายใน `{ }` การเขียน `...user` แปลว่า 'วาง property ทั้งหมดของ user ลงตรงนี้' ถ้ามี key ซ้ำ **ตัวที่อยู่หลังชนะ** นี่คือวิธีเปลี่ยนค่าแค่ field เดียว",
+      )},
+      { code: `// ❌ no copy: same object, two names
+const same = user;
+same.name = "Zed";
+user.name                      // "Zed"  ← the original changed too!
+
+// ✅ spread makes a new object
+const updated = { ...user, name: "Ada L." };
+// step 1: ...user pastes   { id: 7, name: "Ada", role: "admin" }
+// step 2: name: "Ada L."   overwrites name (later wins)
+// result: { id: 7, name: "Ada L.", role: "admin" }
+user.name                      // still "Ada" ← original untouched
+
+// order matters:
+{ name: "Ada L.", ...user }    // name is "Ada" again, because ...user came later`, lang: "js" },
+      { warn: L(
+        "Spread is a **shallow** copy: only the top level is new. If `user.address` is an object, `updated.address` is still the *same* object as `user.address`. To copy everything, use `structuredClone(user)`.",
+        "spread เป็นการ copy แบบ **ตื้น (shallow)**: ใหม่แค่ชั้นบนสุด ถ้า `user.address` เป็น object `updated.address` ก็ยังเป็น object *ตัวเดียวกัน* กับ `user.address` ถ้าอยาก copy ทุกชั้นให้ใช้ `structuredClone(user)`",
+      )},
+      { h: L("Rest: copying without a field", "Rest: copy โดยตัดบาง field ทิ้ง") },
+      { p: L(
+        "The same `...` on the **left** side of `=` means the opposite: 'collect everything I didn't name into a new object'. A typical use is removing a password before sending a user to the browser. Let's read `const { role: _, ...publicUser } = user;` piece by piece:",
+        "`...` ตัวเดียวกันนี้ ถ้าอยู่ **ซ้าย** ของ `=` จะหมายถึงตรงกันข้าม: 'เก็บทุกอย่างที่ไม่ได้ระบุชื่อ ไปไว้ใน object ใหม่' ใช้บ่อยตอนตัด password ออกก่อนส่งข้อมูล user ไปที่ browser ลองอ่าน `const { role: _, ...publicUser } = user;` ทีละส่วน:",
+      )},
+      { code: `const { role: _, ...publicUser } = user;
+//   role: _        take "role" out and put it in a variable named _
+//                  (_ is just a normal name that means "I don't care about this")
+//   ...publicUser  collect every OTHER key into a new object
+// result:
+//   _          = "admin"
+//   publicUser = { id: 7, name: "Ada" }   ← no role
+//   user is unchanged
+
+// real-world example:
+const row = { id: 7, email: "a@x.com", passwordHash: "$2b$..." };
+const { passwordHash, ...safe } = row;
+res.json(safe);   // { id: 7, email: "a@x.com" }  ← hash never leaves the server`, lang: "js" },
+      { tip: L(
+        "Same symbol `...`, two jobs. On the **right** of `=` (building) it **spreads** things out. On the **left** of `=` (taking apart) it **collects** the rest.",
+        "สัญลักษณ์ `...` ตัวเดียว ทำได้สองหน้าที่ อยู่ **ขวา** ของ `=` (ตอนสร้าง) คือ **กระจาย** ออก อยู่ **ซ้าย** ของ `=` (ตอนแยก) คือ **เก็บรวบ** ส่วนที่เหลือ",
+      )},
+      { h: L("Looking inside an object", "ดูข้างใน object") },
+      { p: L(
+        "`Object.keys` gives an array of the key names, `Object.values` the values, and `Object.entries` an array of `[key, value]` pairs. Because they return arrays, you can loop over them or use `map` and `filter`. `\"key\" in obj` asks 'does this key exist?'.",
+        "`Object.keys` คืน array ของชื่อ key, `Object.values` คืนค่า และ `Object.entries` คืน array ของคู่ `[key, value]` เพราะได้ array กลับมา จึงวนลูปหรือใช้ `map` และ `filter` ต่อได้ ส่วน `\"key\" in obj` ใช้ถามว่า 'มี key นี้ไหม'",
+      )},
+      { code: `Object.keys(user);     // ["id", "name", "role"]
+Object.values(user);   // [7, "Ada", "admin"]
+Object.entries(user);  // [["id", 7], ["name", "Ada"], ["role", "admin"]]
+
+// loop over key and value together (destructuring the pair):
+for (const [key, value] of Object.entries(user)) {
+  console.log(key, "=", value);   // id = 7, name = Ada, role = admin
+}
+
+"name" in user;        // true
+"email" in user;       // false
+
+// why not just  user.email !== undefined ?
+const o = { email: undefined };
+"email" in o;              // true  ← the key exists, its value is undefined
+o.email !== undefined;     // false ← can't tell "missing" from "set to undefined"`, lang: "js" },
       { h: L("Map and Set", "Map และ Set") },
       { p: L(
         "Use a `Map` for lookups where keys come from data (user ids, words): any type can be a key, it remembers insertion order, has `.size`, and avoids collisions with built-in object keys like `constructor`. Use a `Set` to remove duplicates or to check membership in O(1).",
