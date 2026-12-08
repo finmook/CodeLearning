@@ -21,6 +21,7 @@ import { dsde } from "./dsde";
 import { softeng } from "./softeng";
 import { patrec } from "./patrec";
 import { statphys } from "./statphys";
+import { rag } from "./rag";
 import type { Group, Stack } from "./types";
 
 export { problems } from "./problems";
@@ -29,7 +30,7 @@ export * from "./types";
 
 export const stacks: Stack[] = [
   python, typescript, golang,
-  nodejs, springboot, prisma, sql, redis,
+  nodejs, springboot, prisma, sql, redis, rag,
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa,
