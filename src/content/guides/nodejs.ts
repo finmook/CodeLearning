@@ -564,7 +564,12 @@ Promise.resolve().then(() => console.log("4 promise"));
 process.nextTick(() => console.log("3 nextTick"));
 console.log("2 sync");
 
+// as a CommonJS file (node app.js, no "type": "module"):
 // 1 sync → 2 sync → 3 nextTick → 4 promise → 5 timeout → 6 immediate`, lang: "js" },
+      { warn: L(
+        "Two details change this order. **ES modules:** in an `.mjs` file or a project with `\"type\": \"module\"`, the module body itself runs as a promise job, so the promise callback prints **before** `nextTick` (1, 2, 4, 3, 5, 6). **Timer vs immediate:** in the main script, `setTimeout(..., 0)` and `setImmediate` can come out in either order, depending on how fast the process starts. Inside an I/O callback (e.g. after reading a file), `setImmediate` always runs first. So never write code that depends on these exact orders.",
+        "มีสองเรื่องที่ทำให้ลำดับนี้เปลี่ยน **ES module:** ในไฟล์ `.mjs` หรือโปรเจกต์ที่มี `\"type\": \"module\"` ตัวโค้ดของ module เองรันเป็นงานของ promise ทำให้ callback ของ promise พิมพ์ **ก่อน** `nextTick` (1, 2, 4, 3, 5, 6) **timer กับ immediate:** ใน script หลัก `setTimeout(..., 0)` กับ `setImmediate` อาจออกมาลำดับไหนก็ได้ ขึ้นกับว่า process เริ่มเร็วแค่ไหน แต่ภายใน callback ของ I/O (เช่นหลังอ่านไฟล์) `setImmediate` จะรันก่อนเสมอ ดังนั้นอย่าเขียนโค้ดที่ขึ้นกับลำดับเป๊ะๆ เหล่านี้",
+      )},
       { tip: L(
         "`setTimeout(fn, 0)` and `setImmediate(fn)` can swap places when called from the main module, because it depends on how fast the loop starts. Inside an I/O callback, `setImmediate` always runs first. Mentioning this detail shows you really understand the loop.",
         "`setTimeout(fn, 0)` กับ `setImmediate(fn)` อาจสลับลำดับกันได้ถ้าเรียกจาก main module เพราะขึ้นกับว่า loop เริ่มเร็วแค่ไหน แต่ถ้าเรียกภายใน callback ของ I/O, `setImmediate` จะทำก่อนเสมอ การพูดถึงรายละเอียดนี้แสดงว่าเข้าใจ loop จริง",

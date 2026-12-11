@@ -32,8 +32,8 @@ export { sqlProblems } from "./sqlProblems";
 export * from "./types";
 
 export const stacks: Stack[] = [
-  python, typescript, golang,
-  nodejs, springboot, prisma, sql, redis, rag, harness, fastapi, alembic,
+  python, typescript,
+  nodejs, golang, springboot, prisma, sql, redis, rag, harness, fastapi, alembic,
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa,
