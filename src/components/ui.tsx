@@ -79,6 +79,7 @@ const MARKS: Record<string, { text: string; color: string }> = {
   kubernetes: { text: "K8", color: "#326ce5" },
   patterns: { text: "DP", color: "#b45309" },
   dsa: { text: "{ }", color: "#be185d" },
+  pytorch: { text: "Pt", color: "#d9411e" },
   golang: { text: "Go", color: "#00a7d0" },
   redis: { text: "Rd", color: "#d82c20" },
   sql: { text: "SQL", color: "#336791" },

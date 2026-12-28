@@ -2,14 +2,14 @@
 
 Syntax lessons, challenges and cheat sheets for interview prep, in English and Thai, with dark and light themes.
 
-**Tracks (23):**
+**Tracks (28):**
 
 - **My university courses:** Software Architecture · Software Engineering · Computer Security · Data Structures (C++) · Software-Defined Systems · Computer Networks · Data Science & Data Engineering · Pattern Recognition · Statistics for Physical Science
 - **Languages:** Python · TypeScript · Go
-- **Backend:** Node.js · Spring Boot (+ Java) · Prisma · SQL · Redis
+- **Backend:** Node.js · Spring Boot (+ Java) · Prisma · SQL · Redis · RAG & LangChain · Agent Harness · FastAPI · Alembic
 - **Frontend:** Next.js · Angular
 - **DevOps:** Docker · Kubernetes
-- **Fundamentals:** Design Patterns · Algorithms & Interview
+- **Fundamentals:** Design Patterns · Algorithms & Interview · PyTorch
 
 The course tracks are summarised from my own lecture cheat sheets and course work.
 
