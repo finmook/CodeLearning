@@ -1,5 +1,6 @@
 import { L, type Stack } from "./types";
 import { lessons } from "./guides/kubernetes";
+import { moreLessons } from "./guides/kubernetes-more";
 
 export const kubernetes: Stack = {
   id: "kubernetes",
@@ -11,7 +12,7 @@ export const kubernetes: Stack = {
     "You declare the state you want in YAML, and controllers keep changing the cluster until it matches. These are the objects and kubectl commands that come up in backend and DevOps interviews.",
     "เราประกาศสถานะที่ต้องการเป็น YAML แล้ว controller จะปรับ cluster จนตรงกับที่ประกาศ บทนี้รวม object และคำสั่ง kubectl ที่ถูกถามในสัมภาษณ์สาย backend และ DevOps",
   ),
-  lessons,
+  lessons: [...lessons, ...moreLessons],
   quiz: [
     { type: "mcq", q: L("What is the smallest deployable unit in Kubernetes?", "หน่วยที่เล็กที่สุดที่ deploy ได้ใน Kubernetes คืออะไร?"),
       options: ["Deployment", "Container", "Node", "Pod"], answer: 3,
@@ -154,6 +155,36 @@ ____: Deployment`, answer: ["kind"],
     { type: "mcq", q: L("What does `helm upgrade --install api ./chart -f values-prod.yaml --set image.tag=1.4.3` do?", "`helm upgrade --install api ./chart -f values-prod.yaml --set image.tag=1.4.3` ทำอะไร?"),
       options: [L("Rolls back to revision 1", "rollback ไป revision 1"), L("Installs the release if missing or upgrades it, with prod values and the tag overridden by --set", "ติดตั้ง release ถ้ายังไม่มี หรืออัปเกรด โดยใช้ค่า prod และ tag ที่ถูกเขียนทับด้วย --set"), L("Only renders YAML locally", "แค่ render YAML ในเครื่อง"), L("Deletes the release", "ลบ release")], answer: 1,
       explain: L("Values merge as chart defaults → `-f` files → `--set` (last wins).", "ค่าถูกรวมเป็น ค่าเริ่มต้นของ chart → ไฟล์ `-f` → `--set` (ตัวสุดท้ายชนะ)") },
+    // hands-on and in depth
+    { type: "mcq", q: L("You change the password in the Secret, but MongoDB still uses the old one. Why?", "แก้รหัสผ่านใน Secret แล้ว แต่ MongoDB ยังใช้รหัสเดิม เพราะอะไร?"),
+      options: [L("Secrets can't be edited", "แก้ Secret ไม่ได้"), L("The init variables are only read when the data folder is empty", "ตัวแปร init ถูกอ่านเฉพาะตอนโฟลเดอร์ข้อมูลว่าง"), L("The Service caches it", "Service เก็บ cache ไว้"), L("base64 was wrong", "base64 ผิด")], answer: 1,
+      explain: L("The PVC already holds a database with the old password. Change it inside MongoDB, or start with an empty disk.", "PVC มี database ที่ใช้รหัสเดิมอยู่แล้ว ให้เปลี่ยนใน MongoDB หรือเริ่มด้วย disk ว่าง") },
+    { type: "fill", q: L("Build the URL from the `DB_HOST` variable defined above it.", "ประกอบ URL จากตัวแปร `DB_HOST` ที่ประกาศไว้ข้างบน"), lang: "yaml", code: `- name: DB_URL
+  value: mongodb://____:27017/`, answer: ["$(DB_HOST)"],
+      explain: L("Kubernetes replaces `$(NAME)` with a variable defined earlier in the same `env` list.", "Kubernetes แทน `$(NAME)` ด้วยตัวแปรที่ประกาศก่อนหน้าใน `env` เดียวกัน") },
+    { type: "mcq", q: L("A pod in `shop` needs a Secret that exists only in `database`. What works?", "pod ใน `shop` ต้องใช้ Secret ที่มีแค่ใน `database` ทำอย่างไรได้?"),
+      options: [L("Refer to it as `secret.database`", "อ้างเป็น `secret.database`"), L("Add a Service for the Secret", "เพิ่ม Service ให้ Secret"), L("Nothing extra: Secrets are cluster-wide", "ไม่ต้องทำอะไร Secret ใช้ได้ทั้ง cluster"), L("Create a copy of it in `shop`", "สร้างสำเนาไว้ใน `shop`")], answer: 3,
+      explain: L("Pods can only use Secrets and ConfigMaps from their own namespace. Only Services are reachable by a longer name.", "pod ใช้ได้เฉพาะ Secret และ ConfigMap ใน namespace ตัวเอง มีแค่ Service ที่เรียกด้วยชื่อยาวข้ามได้") },
+    { type: "mcq", q: L("Which object does NOT belong to a namespace?", "object ไหน ไม่ อยู่ใน namespace?"),
+      options: ["PersistentVolume", "PersistentVolumeClaim", "Ingress", "ConfigMap"], answer: 0,
+      explain: L("PVs are cluster-wide, like Nodes and StorageClasses. The PVC that claims one is namespaced.", "PV เป็นของทั้ง cluster เหมือน Node และ StorageClass ส่วน PVC ที่มาขอใช้อยู่ใน namespace") },
+    { type: "mcq", q: L("A Service exposes ports 27017 and 9216. What is required?", "Service เปิด port 27017 และ 9216 ต้องมีอะไร?"),
+      options: [L("Two Services", "Service สองตัว"), L("type: NodePort", "type: NodePort"), L("A `name` for each port", "`name` ของแต่ละ port"), L("The same targetPort for both", "targetPort เดียวกันทั้งคู่")], answer: 2,
+      explain: L("Names are optional with one port and required with several.", "มี port เดียวไม่ต้องตั้งชื่อก็ได้ แต่ถ้ามีหลาย port ต้องตั้ง") },
+    { type: "mcq", q: L("What does a DNS lookup of a headless Service return?", "ค้น DNS ของ headless Service ได้อะไร?"),
+      options: [L("One virtual IP", "IP เสมือนหนึ่งตัว"), L("The IPs of the pods behind it", "IP ของ pod ที่อยู่ข้างหลัง"), L("The node IPs", "IP ของ node"), L("Nothing", "ไม่ได้อะไร")], answer: 1,
+      explain: L("`clusterIP: None` means there is no virtual IP to return, so clients talk to pods directly.", "`clusterIP: None` แปลว่าไม่มี IP เสมือน client จึงคุยกับ pod โดยตรง") },
+    { type: "fill", q: L("Send requests that match no rule to the `fallback` Service.", "ส่ง request ที่ไม่ตรงกฎไหนเลยไปที่ Service `fallback`"), lang: "yaml", code: `kind: Ingress
+spec:
+  ____:
+    service: { name: fallback, port: { number: 80 } }`, answer: ["defaultBackend"],
+      explain: L("Without it, visitors get the controller's own 404 page.", "ถ้าไม่ตั้ง ผู้ใช้จะเห็นหน้า 404 ของ controller เอง") },
+    { type: "mcq", q: L("You set `replicas: 3` on a plain Postgres StatefulSet. What do you get?", "ตั้ง `replicas: 3` ให้ StatefulSet ของ Postgres ธรรมดา จะได้อะไร?"),
+      options: [L("A primary with two synced replicas", "primary หนึ่งตัวกับ replica ที่ sync แล้วสองตัว"), L("Three pods sharing one disk", "สาม pod ใช้ disk เดียวกัน"), L("An error", "error"), L("Three separate databases that don't sync", "database สามตัวแยกกันที่ไม่ sync")], answer: 3,
+      explain: L("A StatefulSet gives names and disks. Replication and failover need database setup or an operator.", "StatefulSet ให้ชื่อและ disk ส่วน replication กับ failover ต้องตั้งค่าใน database หรือใช้ operator") },
+    { type: "mcq", q: L("You scale a StatefulSet from 3 to 2. What happens by default?", "scale StatefulSet จาก 3 เหลือ 2 ค่าเริ่มต้นจะเกิดอะไรขึ้น?"),
+      options: [L("`db-2` is removed and its PVC is kept", "`db-2` ถูกลบ แต่ PVC ยังอยู่"), L("`db-0` is removed first", "`db-0` ถูกลบก่อน"), L("A random pod is removed", "สุ่มลบ pod หนึ่งตัว"), L("`db-2` and its PVC are both deleted", "`db-2` และ PVC ถูกลบทั้งคู่")], answer: 0,
+      explain: L("The highest number goes first. Keeping the PVC protects the data, and `db-2` reuses it if you scale up again.", "ตัวเลขมากสุดไปก่อน การเก็บ PVC ช่วยปกป้องข้อมูล และ `db-2` จะใช้ต่อถ้า scale กลับขึ้นมา") },
   ],
   cheat: [
     { title: L("Objects", "Object"), rows: [
@@ -222,6 +253,17 @@ ____: Deployment`, answer: ["kind"],
       ["helm template · helm lint", L("Render locally / check a chart", "render ในเครื่อง / ตรวจ chart")],
       ["helm list -A · helm history REL", L("Releases / revisions", "release / revision")],
       ["helm rollback REL N · helm uninstall REL", L("Go back / remove", "ย้อนกลับ / ลบ")],
+    ]},
+    { title: L("In practice", "ใช้งานจริง"), rows: [
+      ["<service>.<namespace>", L("Reach a Service in another namespace", "เรียก Service ใน namespace อื่น")],
+      ["Secret · ConfigMap · PVC", L("Only usable inside their own namespace", "ใช้ได้เฉพาะใน namespace ตัวเอง")],
+      ["kubectl api-resources --namespaced=false", L("List cluster-wide object types", "ดูชนิด object ที่เป็นของทั้ง cluster")],
+      ["value: http://$(HOST):80", L("Use an env variable defined earlier", "ใช้ตัวแปร env ที่ประกาศก่อนหน้า")],
+      ["clusterIP: None", L("Headless: DNS returns pod IPs (`db-0.db`)", "headless: DNS คืน IP ของ pod (`db-0.db`)")],
+      ["spec.defaultBackend", L("Ingress fallback when no rule matches", "ทางสำรองของ Ingress เมื่อไม่ตรงกฎไหน")],
+      ["kubectl create secret tls NAME --cert=tls.crt --key=tls.key", L("Certificate for an Ingress", "certificate สำหรับ Ingress")],
+      ["curl -H \"Host: shop.example.com\" http://IP/", L("Test an Ingress before DNS exists", "ทดสอบ Ingress ก่อนมี DNS")],
+      ["primary writes · replicas read", L("A StatefulSet doesn't set up replication or failover", "StatefulSet ไม่ได้ตั้ง replication หรือ failover ให้")],
     ]},
   ],
 };
