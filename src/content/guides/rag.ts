@@ -531,6 +531,10 @@ a.found_in_docs, a.sources       # True, ['leave.pdf p.4']`, lang: "py" },
         "Chain or agent? Use the **chain** when every question needs exactly one search (predictable cost and speed). Use the **agent** for chat, follow-ups or multi-step questions; it costs more calls and is harder to test.",
         "chain หรือ agent? ใช้ **chain** เมื่อทุกคำถามต้องค้นหนึ่งครั้งพอดี (ค่าใช้จ่ายและความเร็วเดาได้) ใช้ **agent** กับแชท คำถามต่อเนื่อง หรือคำถามหลายขั้นตอน ซึ่งเรียก model หลายครั้งกว่าและทดสอบยากกว่า",
       )},
+      { tip: L(
+        "This lesson covers agents for searching documents. For tools that act, human approval, LangGraph, multi-agent and MCP, continue with the **AI Agents with LangChain** track.",
+        "บทนี้สอน agent สำหรับค้นเอกสาร ถ้าอยากทำ tool ที่ลงมือทำงาน, ให้คนอนุมัติ, LangGraph, multi-agent และ MCP ให้ไปต่อที่ track **AI Agents with LangChain**",
+      )},
       { summary: [
         L("`@tool` exposes a function; the docstring tells the model when to use it.", "`@tool` เปิดฟังก์ชันให้ model ใช้ docstring บอก model ว่าควรใช้เมื่อไร"),
         L("`create_agent(model, tools, system_prompt=...)` loops: model → tool calls → results → model…", "`create_agent(model, tools, system_prompt=...)` วนลูป: model → เรียก tool → ผลลัพธ์ → model…"),

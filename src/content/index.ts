@@ -23,6 +23,7 @@ import { patrec } from "./patrec";
 import { statphys } from "./statphys";
 import { rag } from "./rag";
 import { harness } from "./harness";
+import { agents } from "./agents";
 import { fastapi } from "./fastapi";
 import { alembic } from "./alembic";
 import { pytorch } from "./pytorch";
@@ -36,7 +37,7 @@ export * from "./types";
 
 export const stacks: Stack[] = [
   python, typescript,
-  nodejs, golang, springboot, prisma, sql, redis, rag, harness, fastapi, alembic,
+  nodejs, golang, springboot, prisma, sql, redis, rag, agents, harness, fastapi, alembic,
   nextjs, angular,
   docker, kubernetes,
   patterns, dsa, ml, pytorch, dl,
