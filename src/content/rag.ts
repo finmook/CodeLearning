@@ -1,6 +1,7 @@
 import { L, type Stack } from "./types";
 import { lessons } from "./guides/rag";
 import { advancedLessons } from "./guides/rag-advanced";
+import { retrievalLessons } from "./guides/rag-retrieval";
 
 export const rag: Stack = {
   id: "rag",
@@ -9,10 +10,10 @@ export const rag: Stack = {
   lang: "py",
   tagline: L("Answer questions from your own documents with an LLM", "ให้ LLM ตอบคำถามจากเอกสารของเราเอง"),
   blurb: L(
-    "Retrieval-augmented generation (RAG) lets an LLM answer from your own documents: it looks up the relevant passages first and puts them in the prompt. Learn the idea, embeddings and cosine similarity (worked slowly with real numbers), then build it in Python with LangChain and Claude: loading and chunking, vector stores and retrievers, the RAG chain with citations, agentic RAG with tools and memory. Then go further: BM25 and hybrid search, evaluation with an LLM judge and Ragas, and Graph RAG with Neo4j and Cypher.",
-    "Retrieval-augmented generation (RAG) ทำให้ LLM ตอบจากเอกสารของเราเองได้ โดยค้นหาข้อความที่เกี่ยวข้องก่อนแล้วใส่ลงใน prompt บทเรียนนี้สอนไอเดีย, embedding และ cosine similarity (อธิบายช้าๆ พร้อมตัวเลขจริง) แล้วสร้างด้วย Python, LangChain และ Claude: การโหลดและแบ่ง chunk, vector store และ retriever, RAG chain พร้อมการอ้างอิง, agentic RAG ที่มี tool และความจำ แล้วต่อยอดด้วย BM25 และ hybrid search, การประเมินด้วย LLM judge และ Ragas และ Graph RAG ด้วย Neo4j กับ Cypher",
+    "Retrieval-augmented generation (RAG) lets an LLM answer from your own documents: it looks up the relevant passages first and puts them in the prompt. Learn the idea, embeddings and cosine similarity (worked slowly with real numbers), then build it in Python with LangChain and Claude: loading and chunking, vector stores and retrievers, the RAG chain with citations, agentic RAG with tools and memory. Then go further: BM25 and hybrid search, evaluation with an LLM judge and Ragas, Graph RAG with Neo4j and Cypher, and smarter retrieval: multi-query, RAG-Fusion, HyDE, routing, query structuring, RAPTOR and ColBERT.",
+    "Retrieval-augmented generation (RAG) ทำให้ LLM ตอบจากเอกสารของเราเองได้ โดยค้นหาข้อความที่เกี่ยวข้องก่อนแล้วใส่ลงใน prompt บทเรียนนี้สอนไอเดีย, embedding และ cosine similarity (อธิบายช้าๆ พร้อมตัวเลขจริง) แล้วสร้างด้วย Python, LangChain และ Claude: การโหลดและแบ่ง chunk, vector store และ retriever, RAG chain พร้อมการอ้างอิง, agentic RAG ที่มี tool และความจำ แล้วต่อยอดด้วย BM25 และ hybrid search, การประเมินด้วย LLM judge และ Ragas Graph RAG ด้วย Neo4j กับ Cypher และ retrieval ที่ฉลาดขึ้น: multi-query, RAG-Fusion, HyDE, routing, query structuring, RAPTOR และ ColBERT",
   ),
-  lessons: [...lessons, ...advancedLessons],
+  lessons: [...lessons, ...advancedLessons, ...retrievalLessons],
   quiz: [
     { type: "mcq", q: L("Your support bot must know about products released yesterday. What's the best approach?", "bot ฝ่ายบริการต้องรู้เรื่องสินค้าที่เพิ่งออกเมื่อวาน วิธีไหนดีที่สุด?"),
       options: [L("RAG over the product documents", "RAG บนเอกสารสินค้า"), L("Fine-tune the model every day", "fine-tune model ทุกวัน"), L("Raise the temperature", "เพิ่ม temperature"), L("Train a new LLM", "train LLM ใหม่")], answer: 0,
@@ -188,6 +189,46 @@ RETURN o.id`, answer: ["MATCH", "match"],
     { type: "mcq", q: L("A few-shot example contains `{id: 'Gpt-4'}` and formatting fails with `KeyError: 'id'`. What is the fix?", "ตัวอย่าง few-shot มี `{id: 'Gpt-4'}` แล้ว format พังด้วย `KeyError: 'id'` แก้อย่างไร?"),
       options: [L("Add `id` to the schema", "เพิ่ม `id` ใน schema"), L("Remove the property filter from Cypher", "เอาตัวกรอง property ออกจาก Cypher"), L("Write `{{id: 'Gpt-4'}}`", "เขียนเป็น `{{id: 'Gpt-4'}}`"), L("Use double quotes", "ใช้ double quote")], answer: 2,
       explain: L("Single braces mark a template variable. Doubled braces print as single ones.", "ปีกกาเดี่ยวคือตัวแปรของ template ปีกกาคู่จะพิมพ์ออกมาเป็นปีกกาเดี่ยว") },
+    // smarter retrieval
+    { type: "mcq", q: L("Multi-query finds the same chunk with three different wordings. What does the unique union do?", "Multi-query เจอ chunk เดียวกันจากคำถามสามแบบ unique union ทำอะไร?"),
+      options: [L("Keeps it once", "เก็บไว้ครั้งเดียว"), L("Keeps it three times", "เก็บไว้สามครั้ง"), L("Removes it completely", "ลบทิ้งทั้งหมด"), L("Moves it to the top", "ย้ายไปบนสุด")], answer: 0,
+      explain: L("Union only removes copies. Moving chunks found by many wordings to the top is what RAG-Fusion adds.", "union แค่ตัดตัวซ้ำ การดัน chunk ที่หลายแบบเจอขึ้นบนสุดคือสิ่งที่ RAG-Fusion เพิ่มเข้ามา") },
+    { type: "mcq", q: L("What does RAG-Fusion add to multi-query?", "RAG-Fusion เพิ่มอะไรให้ multi-query?"),
+      options: [L("A second LLM", "LLM ตัวที่สอง"), L("Metadata filters", "metadata filter"), L("Reciprocal rank fusion to order the results", "reciprocal rank fusion เพื่อจัดลำดับผล"), L("Bigger chunks", "chunk ที่ใหญ่ขึ้น")], answer: 2,
+      explain: L("Each list gives 1 / (60 + rank) points, so chunks high in many lists come first.", "แต่ละรายการให้ 1 / (60 + อันดับ) chunk ที่อยู่สูงในหลายรายการจึงมาก่อน") },
+    { type: "mcq", q: L("'Who is my manager, and what is their email?' How should the sub-questions be answered?", "'หัวหน้าฉันคือใคร และอีเมลของเขาคืออะไร?' ควรตอบคำถามย่อยอย่างไร?"),
+      options: [L("In parallel", "พร้อมกัน"), L("With HyDE only", "ใช้ HyDE อย่างเดียว"), L("In any order", "ลำดับไหนก็ได้"), L("One after another, passing on the first answer", "ทีละข้อ โดยส่งคำตอบแรกต่อไป")], answer: 3,
+      explain: L("The second question needs the name found by the first. Parallel works only for independent parts.", "ข้อสองต้องใช้ชื่อที่ได้จากข้อแรก แบบพร้อมกันใช้ได้เฉพาะส่วนที่ไม่ขึ้นต่อกัน") },
+    { type: "mcq", q: L("What does HyDE embed for the search?", "HyDE เอาอะไรไป embed เพื่อค้น?"),
+      options: [L("The question in capital letters", "คำถามตัวพิมพ์ใหญ่"), L("A made-up answer written by the LLM", "คำตอบที่ LLM แต่งขึ้น"), L("The final answer shown to the user", "คำตอบสุดท้ายที่แสดงให้ผู้ใช้"), L("The names of the source files", "ชื่อไฟล์ต้นทาง")], answer: 1,
+      explain: L("A pretend answer looks more like the real passage than the question does. It is used for searching only, never as evidence.", "คำตอบที่แต่งขึ้นคล้ายข้อความจริงมากกว่าคำถาม ใช้ค้นเท่านั้น ไม่ใช่หลักฐาน") },
+    { type: "mcq", q: L("A semantic router has no minimum score. Someone asks about black holes. What happens?", "semantic router ไม่มีคะแนนขั้นต่ำ แล้วมีคนถามเรื่องหลุมดำ จะเกิดอะไรขึ้น?"),
+      options: [L("It raises an error", "เกิด error"), L("It asks the user", "ถามผู้ใช้กลับ"), L("It searches the web", "ค้นเว็บ"), L("It still picks the closest route", "ยังเลือกเส้นทางที่ใกล้ที่สุดอยู่ดี")], answer: 3,
+      explain: L("Something is always closest, even at 0.05. A minimum score lets the router say 'none of these'.", "ต้องมีสักอันที่ใกล้สุดเสมอ แม้ได้แค่ 0.05 คะแนนขั้นต่ำทำให้ router ตอบว่า 'ไม่ใช่สักอัน' ได้") },
+    { type: "fill", q: L("Only allow these three route names.", "ให้ใช้ได้แค่ชื่อเส้นทางสามชื่อนี้"), lang: "py",
+      code: `class Route(BaseModel):
+    source: ____["handbook", "orders_db", "web"]`, answer: ["Literal"],
+      explain: L("`Literal` is a fixed list of values. Anything else raises a `ValidationError`.", "`Literal` คือรายการค่าตายตัว ค่าอื่นจะเกิด `ValidationError`") },
+    { type: "mcq", q: L("'RAG videos since 2024': where should 'since 2024' go?", "'วิดีโอ RAG ตั้งแต่ปี 2024': 'ตั้งแต่ปี 2024' ควรไปอยู่ที่ไหน?"),
+      options: [L("In a metadata filter", "ใน metadata filter"), L("In the text to embed", "ในข้อความที่จะ embed"), L("In the system prompt", "ใน system prompt"), L("In chunk_overlap", "ใน chunk_overlap")], answer: 0,
+      explain: L("Embeddings can't compare numbers. The topic is searched by meaning, the year is checked by a filter.", "embedding เปรียบเทียบตัวเลขไม่ได้ หัวข้อค้นด้วยความหมาย ส่วนปีตรวจด้วย filter") },
+    { type: "fill", q: L("Chroma filter: videos of 5 minutes or less.", "filter ของ Chroma: วิดีโอยาวไม่เกิน 5 นาที"), lang: "py",
+      code: `filter={"minutes": {"____": 5}}`, answer: ["$lte"],
+      explain: L("`$lte` = less than or equal. `$gte` = greater than or equal.", "`$lte` = น้อยกว่าหรือเท่ากับ `$gte` = มากกว่าหรือเท่ากับ") },
+    { type: "mcq", q: L("What does `ParentDocumentRetriever` do?", "`ParentDocumentRetriever` ทำอะไร?"),
+      options: [L("Summarises each document with an LLM", "สรุปเอกสารด้วย LLM"), L("Searches big documents and returns small chunks", "ค้นเอกสารใหญ่แล้วคืน chunk เล็ก"), L("Searches small chunks and returns the big document", "ค้น chunk เล็กแล้วคืนเอกสารใหญ่"), L("Builds a tree of summaries", "สร้างต้นไม้ของ summary")], answer: 2,
+      explain: L("Small chunks are easy to find; the parent gives the model full context. No LLM call is needed.", "chunk เล็กหาเจอง่าย ส่วนตัวแม่ให้ context ครบ ไม่ต้องเรียก LLM") },
+    { type: "mcq", q: L("Which question is RAPTOR made for?", "RAPTOR เหมาะกับคำถามไหน?"),
+      options: [L("What does ERR-4012 mean?", "ERR-4012 แปลว่าอะไร?"), L("What are the main themes across all our reports?", "รายงานทั้งหมดของเรามีประเด็นหลักอะไรบ้าง?"), L("What is the hotel limit per night?", "ค่าโรงแรมเบิกได้คืนละเท่าไร?"), L("Which videos are under 5 minutes?", "วิดีโอไหนสั้นกว่า 5 นาที?")], answer: 1,
+      explain: L("No single chunk holds the answer. RAPTOR's higher summaries do. The others need an exact word, one fact, or a filter.", "ไม่มี chunk ไหนมีคำตอบลำพัง แต่ summary ระดับบนของ RAPTOR มี ข้ออื่นต้องการคำตรงตัว ข้อเท็จจริงเดียว หรือ filter") },
+    { type: "fill", q: L("Compute the ColBERT score (MaxSim).", "หาคะแนน ColBERT (MaxSim)"), lang: "text",
+      code: `question token 1:  0.9  0.2  0.1
+question token 2:  0.1  0.3  0.8
+score = ____`, answer: ["1.7"],
+      explain: L("The best of each row, added: 0.9 + 0.8 = 1.7.", "เอาค่าที่ดีที่สุดของแต่ละแถวมาบวก: 0.9 + 0.8 = 1.7") },
+    { type: "mcq", q: L("What is the main cost of ColBERT compared with one vector per chunk?", "ข้อเสียหลักของ ColBERT เทียบกับหนึ่ง vector ต่อ chunk คืออะไร?"),
+      options: [L("A much larger index", "index ใหญ่กว่ามาก"), L("It needs Neo4j", "ต้องใช้ Neo4j"), L("It only finds exact words", "หาได้แค่คำที่ตรงกัน"), L("It loses more detail", "เสียรายละเอียดมากกว่า")], answer: 0,
+      explain: L("It stores a vector for every token. In the lesson that took about 5.4 times the space.", "มันเก็บ vector ทุก token ในบทเรียนใช้พื้นที่ประมาณ 5.4 เท่า") },
   ],
   cheat: [
     { title: L("Pipeline", "Pipeline"), rows: [
@@ -248,6 +289,17 @@ RETURN o.id`, answer: ["MATCH", "match"],
       ["GraphCypherQAChain.from_llm(llm, graph, allow_dangerous_requests=True)", L("Question → Cypher → answer; use a read-only user", "คำถาม → Cypher → คำตอบ ใช้ user ที่อ่านได้อย่างเดียว")],
       ["exclude_types · validate_cypher · cypher_prompt", L("Smaller schema · fix directions · few-shot", "schema เล็กลง · แก้ทิศทาง · few-shot")],
       ["{{id: 'X'}}", L("Escape braces inside prompt templates", "ใช้ปีกกาคู่ใน prompt template")],
+    ]},
+    { title: L("Smarter retrieval", "Retrieval ที่ฉลาดขึ้น"), rows: [
+      ["rewrite | retriever.map() | unique_union", L("Multi-query: several wordings, no copies", "Multi-query: ถามหลายแบบ ไม่เอาตัวซ้ำ")],
+      ["rewrite | retriever.map() | rrf", L("RAG-Fusion: multi-query + ranking", "RAG-Fusion: multi-query + จัดอันดับ")],
+      ["decomposition · step-back · HyDE", L("Too big · too specific · different words", "ใหญ่เกินไป · เจาะจงเกินไป · ใช้คำต่างกัน")],
+      ["source: Literal[\"handbook\", \"orders_db\"]", L("Logical routing with structured output", "logical routing ด้วย structured output")],
+      ["scores.max() < minimum → ask_user", L("Semantic routing needs a 'none' case", "semantic routing ต้องมีกรณี 'ไม่ใช่สักอัน'")],
+      ["{\"$and\": [{\"year\": {\"$gte\": 2024}}, {...}]}", L("Chroma filter with two or more conditions", "filter ของ Chroma ที่มีสองเงื่อนไขขึ้นไป")],
+      ["MultiVectorRetriever · ParentDocumentRetriever", L("Search summaries · small chunks, return full docs", "ค้น summary · chunk เล็ก แล้วคืนเอกสารเต็ม")],
+      ["RAPTOR = cluster → summarise → repeat", L("For questions about the whole collection", "สำหรับคำถามเกี่ยวกับเอกสารทั้งชุด")],
+      ["ColBERT: (Q @ D.T).max(axis=1).sum()", L("MaxSim: one vector per token", "MaxSim: หนึ่ง vector ต่อ token")],
     ]},
   ],
 };
