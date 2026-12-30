@@ -1,5 +1,6 @@
 import { L, type Stack } from "./types";
 import { lessons } from "./guides/patterns";
+import { moreLessons } from "./guides/patterns-backend";
 
 export const patterns: Stack = {
   id: "patterns",
@@ -8,10 +9,10 @@ export const patterns: Stack = {
   lang: "ts",
   tagline: L("Names for solutions you keep rewriting", "ชื่อเรียกวิธีแก้ปัญหาที่เราเขียนซ้ำอยู่บ่อยๆ"),
   blurb: L(
-    "SOLID first, then the creational, structural and behavioural patterns that actually show up in code reviews and system-design rounds, and finally hexagonal architecture (ports & adapters). The examples are in TypeScript; the ideas apply in any language.",
-    "เริ่มจาก SOLID แล้วต่อด้วย pattern แบบ creational, structural และ behavioral ที่เจอจริงตอน code review และรอบ system design ปิดท้ายด้วย hexagonal architecture (ports & adapters) ตัวอย่างเขียนด้วย TypeScript แต่แนวคิดใช้ได้กับทุกภาษา",
+    "SOLID first, then the creational, structural and behavioural patterns that actually show up in code reviews and system-design rounds, then hexagonal architecture (ports & adapters), CQRS, and one checkout that combines the patterns. The examples are in TypeScript; the ideas apply in any language.",
+    "เริ่มจาก SOLID แล้วต่อด้วย pattern แบบ creational, structural และ behavioral ที่เจอจริงตอน code review และรอบ system design ตามด้วย hexagonal architecture (ports & adapters), CQRS และระบบสั่งซื้อหนึ่งตัวที่ใช้หลาย pattern ร่วมกัน ตัวอย่างเขียนด้วย TypeScript แต่แนวคิดใช้ได้กับทุกภาษา",
   ),
-  lessons,
+  lessons: [...lessons, ...moreLessons],
   quiz: [
     { type: "mcq", q: L("In hexagonal architecture, who owns the `OrderRepository` interface?", "ใน hexagonal architecture ใครเป็นเจ้าของ interface `OrderRepository`?"),
       options: [L("The ORM library", "library ของ ORM"), L("The application core (it is an outbound port)", "แกนกลางของแอป (เป็น outbound port)"), L("The HTTP controller", "HTTP controller"), L("The database adapter", "adapter ของ database")], answer: 1,
@@ -137,6 +138,21 @@ total([100, 200], ____);   // 150`, answer: ["half"],
     { type: "fill", q: L("An operation that is safe to repeat with the same effect is called ____.", "งานที่ทำซ้ำได้อย่างปลอดภัยโดยได้ผลเหมือนเดิมเรียกว่า ____"), lang: "text",
       code: `____`, answer: ["idempotent"],
       explain: L("Only retry idempotent operations, or use an idempotency key.", "retry เฉพาะงานที่ idempotent หรือใช้ idempotency key") },
+    { type: "mcq", q: L("In CQRS, what does a query do?", "ใน CQRS query ทำอะไร?"),
+      options: [L("Changes data and returns it", "เปลี่ยนข้อมูลแล้วคืนมา"), L("Publishes an event", "publish event"), L("Checks the business rules", "ตรวจกฎทางธุรกิจ"), L("Only returns data", "คืนข้อมูลอย่างเดียว")], answer: 3,
+      explain: L("Commands change data; queries only read. That lets each side have its own model.", "command เปลี่ยนข้อมูล query แค่อ่าน แต่ละฝั่งจึงมี model ของตัวเองได้") },
+    { type: "mcq", q: L("With an event-updated read model, a customer orders and refreshes at once. What may happen?", "read model อัปเดตด้วย event ลูกค้าสั่งซื้อแล้ว refresh ทันที อาจเกิดอะไรขึ้น?"),
+      options: [L("The order is deleted", "order ถูกลบ"), L("The order is charged twice", "ตัดเงินสองครั้ง"), L("The page shows an error", "หน้าเว็บขึ้น error"), L("The new order isn't shown yet", "ยังไม่เห็น order ใหม่")], answer: 3,
+      explain: L("This is eventual consistency: the read side catches up a little later.", "นี่คือ eventual consistency: ฝั่งอ่านจะตามทันในอีกสักครู่") },
+    { type: "mcq", q: L("Which app needs CQRS least?", "app ไหนจำเป็นต้องใช้ CQRS น้อยที่สุด?"),
+      options: [L("A small admin CRUD tool", "เครื่องมือ CRUD เล็กๆ สำหรับ admin"), L("A shop with heavy sales dashboards", "ร้านค้าที่มี dashboard ยอดขายหนักๆ"), L("A booking site with far more searches than bookings", "เว็บจองที่มีการค้นมากกว่าการจองมาก"), L("A page joining data from five services", "หน้าที่รวมข้อมูลจากห้า service")], answer: 0,
+      explain: L("Nothing is slow or complicated there, so CQRS would only add code.", "ไม่มีอะไรช้าหรือซับซ้อน CQRS จะแค่เพิ่มโค้ด") },
+    { type: "mcq", q: L("A payment provider wants `amount_satang`; your code uses baht. Where should the conversion live?", "ผู้ให้บริการจ่ายเงินต้องการ `amount_satang` แต่โค้ดเราใช้บาท ควรแปลงที่ไหน?"),
+      options: [L("In the controller", "ใน controller"), L("In every service that pays", "ในทุก service ที่จ่ายเงิน"), L("In the database", "ใน database"), L("In an adapter for that provider", "ใน adapter ของผู้ให้บริการนั้น")], answer: 3,
+      explain: L("The adapter is the only code that knows their format, so a change on their side touches one file.", "adapter เป็นโค้ดเดียวที่รู้รูปแบบของเขา ถ้าเขาเปลี่ยนก็แก้ไฟล์เดียว") },
+    { type: "mcq", q: L("Why can `WithLog`, `WithBreaker` and `ThaiPayAdapter` be stacked?", "ทำไม `WithLog`, `WithBreaker` และ `ThaiPayAdapter` จึงซ้อนกันได้?"),
+      options: [L("They extend the same parent class", "สืบทอดจาก class แม่เดียวกัน"), L("They are singletons", "เป็น singleton"), L("They all implement the same `Payment` interface", "ทุกตัว implement interface `Payment` เหมือนกัน"), L("They share a global variable", "ใช้ตัวแปร global ร่วมกัน")], answer: 2,
+      explain: L("A decorator has the same interface as the thing it wraps, so the caller can't tell the difference.", "decorator มี interface เหมือนสิ่งที่มันห่อ ผู้เรียกจึงแยกไม่ออก") },
   ],
   cheat: [
     { title: L("SOLID", "SOLID"), rows: [
@@ -174,6 +190,7 @@ total([100, 200], ____);   // 150`, answer: ["half"],
       ["Retry + exponential backoff + jitter", L("Transient failures", "ความผิดพลาดชั่วคราว")],
       ["Circuit breaker", L("Stop calling a failing dependency", "หยุดเรียก dependency ที่กำลังพัง")],
       ["Outbox", L("Atomic database write and event", "เขียน database และ event แบบ atomic")],
+      ["CQRS", L("Commands change, queries read; the read model may lag", "command เปลี่ยน query อ่าน; read model อาจตามหลัง")],
       ["Idempotency key", L("Safe retries of POST requests", "retry POST ได้อย่างปลอดภัย")],
     ]},
     { title: L("Hexagonal (ports & adapters)", "Hexagonal (ports & adapters)"), rows: [
