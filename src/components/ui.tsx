@@ -80,6 +80,8 @@ const MARKS: Record<string, { text: string; color: string }> = {
   patterns: { text: "DP", color: "#b45309" },
   dsa: { text: "{ }", color: "#be185d" },
   pytorch: { text: "Pt", color: "#d9411e" },
+  ml: { text: "ML", color: "#0e7490" },
+  dl: { text: "DL", color: "#6d28d9" },
   golang: { text: "Go", color: "#00a7d0" },
   redis: { text: "Rd", color: "#d82c20" },
   sql: { text: "SQL", color: "#336791" },

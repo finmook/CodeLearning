@@ -26,6 +26,8 @@ import { harness } from "./harness";
 import { fastapi } from "./fastapi";
 import { alembic } from "./alembic";
 import { pytorch } from "./pytorch";
+import { ml } from "./ml";
+import { dl } from "./dl";
 import type { Group, Stack } from "./types";
 
 export { problems } from "./problems";
@@ -37,7 +39,7 @@ export const stacks: Stack[] = [
   nodejs, golang, springboot, prisma, sql, redis, rag, harness, fastapi, alembic,
   nextjs, angular,
   docker, kubernetes,
-  patterns, dsa, pytorch,
+  patterns, dsa, ml, pytorch, dl,
   swarch, softeng, compsec, cppds, sds, network, dsde, patrec, statphys,
 ];
 
