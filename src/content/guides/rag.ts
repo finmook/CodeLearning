@@ -280,6 +280,10 @@ chunks = splitter.split_documents(docs)   # keeps each chunk's metadata!
 print(len(docs), "→", len(chunks))        # e.g. 42 → 310
 print(chunks[0].metadata)                 # {'source': 'leave.pdf', 'page': 1}
 print(chunks[0].page_content[:200])`, lang: "py" },
+      { p: L(
+        "There are four common ways to split: by **characters** (this one), by **sections** (Markdown headings), by **delimiters** (such as one row or one function), and by **meaning**: a **semantic splitter** embeds the sentences and cuts where the topic changes. Start with this one; try the others when your chunks read badly.",
+        "วิธีแบ่งที่พบบ่อยมีสี่แบบ: ตาม **ตัวอักษร** (แบบนี้), ตาม **section** (หัวข้อ Markdown), ตาม **ตัวคั่น** (เช่น หนึ่งแถวหรือหนึ่งฟังก์ชัน) และตาม **ความหมาย**: **semantic splitter** embed ประโยคแล้วตัดตรงที่เปลี่ยนเรื่อง เริ่มจากแบบนี้ก่อน แล้วลองแบบอื่นเมื่ออ่าน chunk แล้วไม่ดี",
+      )},
       { tip: L(
         "Always **print a few chunks and read them**. Most bad RAG answers start here: tables broken in half, headers separated from their text, or PDF text full of junk. If a chunk makes no sense to you, it won't help the model either. A useful trick: add the document title or section heading to the start of each chunk's text.",
         "**พิมพ์ chunk ออกมาสักสองสามอันแล้วอ่าน** เสมอ คำตอบ RAG ที่แย่ส่วนใหญ่เริ่มจากตรงนี้: ตารางถูกตัดครึ่ง หัวข้อแยกจากเนื้อหา หรือข้อความจาก PDF เต็มไปด้วยขยะ ถ้า chunk ไหนเราอ่านแล้วไม่เข้าใจ มันก็ไม่ช่วย model เหมือนกัน เคล็ดลับที่ช่วยได้: เติมชื่อเอกสารหรือหัวข้อ section ไว้ต้นข้อความของแต่ละ chunk",
@@ -331,6 +335,10 @@ store.add_documents(chunks, ids=ids)     # embeds every chunk, then stores it
 for doc, score in store.similarity_search_with_score("refund window", k=3):
     print(round(score, 3), doc.metadata, doc.page_content[:80])
 # Chroma's score is a DISTANCE: smaller = closer. (Some stores return similarity: bigger = closer.)`, lang: "py" },
+      { p: L(
+        "How does it search millions of vectors quickly? Comparing with every one is exact but slow. Most vector stores use an index called **HNSW**: each vector is linked to its neighbours, and the search jumps from neighbour to neighbour towards the question. It is much faster, and it may sometimes miss a close match (**approximate** nearest neighbour).",
+        "ค้น vector หลายล้านอันให้เร็วได้อย่างไร? เทียบทุกอันแม่นแต่ช้า vector store ส่วนใหญ่จึงใช้ index ชื่อ **HNSW**: แต่ละ vector เชื่อมกับเพื่อนบ้าน แล้วการค้นกระโดดจากเพื่อนบ้านไปเพื่อนบ้านเข้าหาคำถาม เร็วกว่ามาก แต่บางครั้งอาจพลาดอันที่ใกล้ (**approximate** nearest neighbour)",
+      )},
       { h: L("Retrievers", "Retriever") },
       { p: L(
         "A **retriever** is the 'R' in RAG as a Runnable: give it a question string, get back a list of Documents. Turning a vector store into one is a single call, and the settings go in `search_kwargs`:",

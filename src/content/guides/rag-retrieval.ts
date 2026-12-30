@@ -1,4 +1,5 @@
 import { L, type Lesson } from "../types";
+import { decomposeFig, fusionFig, hydeFig, ladderFig, multiVectorFig, ragMap, routingFig, selfCheckFig } from "./rag-figures";
 
 const SMART = L("Smarter retrieval", "Retrieval ที่ฉลาดขึ้น");
 
@@ -9,16 +10,16 @@ export const retrievalLessons: Lesson[] = [
     title: L("Multi-query and RAG-Fusion", "Multi-query และ RAG-Fusion"),
     blocks: [
       { p: L(
-        "These six lessons cover parts 5-14 of LangChain's **RAG from Scratch** video series (parts 1-4, the overview, indexing, retrieval and generation, are the basic lessons at the start of this track). Each technique fixes one place where simple RAG fails:",
-        "6 บทนี้ครอบคลุมตอนที่ 5-14 ของวิดีโอชุด **RAG from Scratch** ของ LangChain (ตอนที่ 1-4 คือภาพรวม, indexing, retrieval และ generation ซึ่งอยู่ในบทพื้นฐานช่วงต้นของ track นี้แล้ว) แต่ละเทคนิคแก้จุดที่ RAG แบบง่ายพลาดคนละจุด:",
+        "These lessons cover parts 5-14 of LangChain's **RAG from Scratch** video series (parts 1-4, the overview, indexing, retrieval and generation, are the basic lessons at the start of this track). Each technique fixes one place where simple RAG fails:",
+        "บทกลุ่มนี้ครอบคลุมตอนที่ 5-14 ของวิดีโอชุด **RAG from Scratch** ของ LangChain (ตอนที่ 1-4 คือภาพรวม, indexing, retrieval และ generation ซึ่งอยู่ในบทพื้นฐานช่วงต้นของ track นี้แล้ว) แต่ละเทคนิคแก้จุดที่ RAG แบบง่ายพลาดคนละจุด:",
       )},
-      { code: `question → [translate] → [route] → [structure] → [index] → answer
-
-translate   reword the question          multi-query, fusion, decomposition,
-                                         step-back, HyDE           (parts 5-9)
-route       choose where to look         logical, semantic         (part 10)
-structure   turn words into filters      year >= 2024              (part 11)
-index       store it in a smarter way    summaries, RAPTOR, ColBERT (parts 12-14)`, lang: "text" },
+      { fig: ragMap },
+      { list: [
+        L("**1 Translate** the question: this lesson and the next (parts 5-9).", "**1 แปลง** คำถาม: บทนี้และบทถัดไป (ตอนที่ 5-9)"),
+        L("**2 Route** and **3 Structure**: two lessons (parts 10-11).", "**2 เลือกทาง** และ **3 ทำ filter**: สองบท (ตอนที่ 10-11)"),
+        L("**4 Index** in smarter ways: two lessons (parts 12-14).", "**4 Index** ให้ฉลาดขึ้น: สองบท (ตอนที่ 12-14)"),
+        L("**5 Filter** and **6 Answer** with checks: the last lesson. The videos show it only in this map.", "**5 คัดกรอง** และ **6 ตอบ** พร้อมการตรวจ: บทสุดท้าย ในวิดีโอมีแค่ในแผนผังนี้"),
+      ]},
       { h: L("The problem: your words are not the document's words", "ปัญหา: คำที่เราใช้ไม่ใช่คำในเอกสาร") },
       { p: L(
         "We search a small company handbook of 10 sentences. The question is about paying for a Python course, and the handbook has the answer. But look at what comes first (similarity from `all-MiniLM-L6-v2`):",
@@ -66,6 +67,7 @@ docs = multi_query.invoke({"question": "Can I study Python and have the company 
         "`retriever.map()` แปลว่า 'รัน retriever กับทุกตัวใน list' และรันพร้อมกัน เขียนใหม่ 3 แบบ k = 3 จะได้มากสุด 9 chunk แต่ที่นี่ไม่ซ้ำกันแค่ **4**",
       )},
       { h: L("RAG-Fusion: also rank them", "RAG-Fusion: จัดอันดับด้วย") },
+      { fig: fusionFig },
       { p: L(
         "A union has no order. **RAG-Fusion** is multi-query plus **reciprocal rank fusion**, the same formula as in the hybrid search lesson: each list gives a chunk `1 / (60 + rank)` points. A chunk that is high in **many** lists wins.",
         "union ไม่มีลำดับ **RAG-Fusion** คือ multi-query บวก **reciprocal rank fusion** สูตรเดียวกับบท hybrid search: แต่ละรายการให้คะแนน chunk เท่ากับ `1 / (60 + อันดับ)` chunk ที่อยู่สูงใน **หลาย** รายการจะชนะ",
@@ -119,11 +121,13 @@ retriever.get_relevant_documents(q)        retriever.invoke(q)`, lang: "text" },
         "Three more ways to translate a question. Choose by **what is wrong with it**: too big, too specific, or written in different words from the documents.",
         "อีกสามวิธีในการแปลงคำถาม เลือกจาก **คำถามมีปัญหาอะไร**: ใหญ่เกินไป เจาะจงเกินไป หรือใช้คำต่างจากเอกสาร",
       )},
+      { fig: ladderFig },
       { h: L("Decomposition: too big → split it", "Decomposition: ใหญ่เกินไป → แบ่ง") },
       { p: L(
         "'My trip is 2 nights and I land at 23:00. What can I claim back?' is really two questions: hotels and taxis. Split it, answer each part with its own search, then combine.",
         "'ไปทำงาน 2 คืน เครื่องลง 5 ทุ่ม เบิกอะไรได้บ้าง?' จริงๆ คือสองคำถาม: โรงแรมกับแท็กซี่ ให้แบ่งออก ค้นและตอบทีละส่วน แล้วรวมกัน",
       )},
+      { fig: decomposeFig },
       { code: `from langchain_core.output_parsers import StrOutputParser
 
 class SubQuestions(BaseModel):
@@ -153,6 +157,10 @@ final = answer.invoke({"notes": notes, "context": "", "question": big})`, lang: 
         L("**One after another** (this code): each answer is added to the notes, so question 2 can build on answer 1. Needed for 'Who is my manager, and what is **their** email?'", "**ทีละข้อต่อกัน** (โค้ดนี้): ทุกคำตอบถูกเติมลง notes ข้อ 2 จึงใช้คำตอบของข้อ 1 ได้ จำเป็นกับคำถามแบบ 'หัวหน้าฉันคือใคร และอีเมล **ของเขา** คืออะไร?'"),
         L("**In parallel**: answer each part alone, combine at the end. Faster, but only when the parts don't depend on each other.", "**พร้อมกัน**: ตอบแต่ละส่วนแยกกันแล้วรวมตอนท้าย เร็วกว่า แต่ใช้ได้เฉพาะเมื่อแต่ละส่วนไม่ขึ้นต่อกัน"),
       ]},
+      { p: L(
+        "The slides name two papers behind this. **Least-to-most** splits first, then solves in order, as this code does. **IR-CoT** doesn't plan all the questions at the start: it searches, thinks one step, and uses that thought as the next search. 'Which country made this ride?' → find the maker → search the maker → find its country.",
+        "ในสไลด์อ้างถึงสองเปเปอร์ **Least-to-most** แบ่งก่อนแล้วแก้ตามลำดับ เหมือนโค้ดนี้ ส่วน **IR-CoT** ไม่วางคำถามทั้งหมดตั้งแต่แรก: ค้น คิดหนึ่งขั้น แล้วใช้ความคิดนั้นเป็นคำค้นถัดไป 'เครื่องเล่นนี้ผลิตที่ประเทศไหน?' → หาผู้ผลิต → ค้นผู้ผลิต → เจอประเทศ",
+      )},
       { h: L("Step-back: too specific → ask the general question too", "Step-back: เจาะจงเกินไป → ถามแบบกว้างด้วย") },
       { p: L(
         "Personal details pull the search away from the rule. A **step-back question** is the general question behind it. Measured on the same handbook:",
@@ -182,6 +190,7 @@ context = text(retriever.invoke(question) + retriever.invoke(general))   # use b
         "A question and its answer often look different. **HyDE** (Hypothetical Document Embeddings) asks the LLM to **write a pretend handbook sentence**, then embeds that instead of the question. An answer looks more like another answer.",
         "คำถามกับคำตอบมักหน้าตาไม่เหมือนกัน **HyDE** (Hypothetical Document Embeddings) ให้ LLM **แต่งประโยคคู่มือขึ้นมา** แล้ว embed ประโยคนั้นแทนคำถาม คำตอบย่อมคล้ายคำตอบด้วยกันมากกว่า",
       )},
+      { fig: hydeFig },
       { code: `hyde = ChatPromptTemplate.from_template(
     "Write one sentence from a company handbook that answers: {question}"
 ) | model | StrOutputParser()
@@ -216,6 +225,7 @@ with a fake page    "Employees are entitled to a number of paid
         "Real apps have more than one source: a handbook in a vector store, orders in SQL, maybe the web. A **router** reads the question and picks one. There are two kinds.",
         "app จริงมีแหล่งข้อมูลมากกว่าหนึ่ง: คู่มือใน vector store, order ใน SQL หรืออาจมีเว็บ **router** อ่านคำถามแล้วเลือกหนึ่งแหล่ง มีสองแบบ",
       )},
+      { fig: routingFig },
       { h: L("Logical routing: the LLM chooses", "Logical routing: ให้ LLM เลือก") },
       { p: L(
         "Describe the sources and make the model answer with **one name from a fixed list**. `Literal` is that list: any other value raises a `ValidationError`, so a made-up source can't slip through.",
@@ -268,6 +278,10 @@ The wifi keeps dropping   -0.07   0.19   -0.08    → it
 How do I claim my taxi?   -0.01  -0.02    0.25    → finance
 Can I take Friday off?     0.25  -0.00    0.06    → hr
 What's a black hole?      -0.05   0.05    0.03    → ask_user`, lang: "text" },
+      { p: L(
+        "A route doesn't have to be a database. In the video, semantic routing picks a **prompt**: a physics question gets the 'physics professor' prompt, a maths question gets the 'mathematician' one.",
+        "เส้นทางไม่จำเป็นต้องเป็น database ในวิดีโอใช้ semantic routing เลือก **prompt**: คำถามฟิสิกส์ได้ prompt 'อาจารย์ฟิสิกส์' คำถามเลขได้ prompt 'นักคณิตศาสตร์'",
+      )},
       { warn: L(
         "Without the minimum score, the black hole question would go to IT, because **something** is always closest. The right minimum depends on your embedding model: ours is 0.15, and with 0.2 the wifi question would be refused. Choose it by testing real questions.",
         "ถ้าไม่มีคะแนนขั้นต่ำ คำถามเรื่องหลุมดำจะถูกส่งไป IT เพราะต้องมี **สักอัน** ที่ใกล้ที่สุดเสมอ ค่าขั้นต่ำที่เหมาะขึ้นกับ embedding model ของเราใช้ 0.15 ถ้าใช้ 0.2 คำถาม wifi จะถูกปฏิเสธ ให้เลือกโดยทดสอบกับคำถามจริง",
@@ -372,9 +386,7 @@ query "RAG" + filter {"$and": [{"year": {"$gte": 2024}}, {"minutes": {"$lte": 5}
         "Small chunks are easy to **find** (one clear idea each). Big chunks are better to **answer from** (nothing missing). You don't have to choose: search one thing, return another. This is **multi-representation indexing**.",
         "chunk เล็ก **หาเจอ** ง่าย (มีไอเดียเดียวชัดๆ) chunk ใหญ่ **ใช้ตอบ** ได้ดีกว่า (ข้อมูลครบ) ไม่จำเป็นต้องเลือก: ค้นด้วยสิ่งหนึ่ง แล้วคืนอีกสิ่งหนึ่ง นี่คือ **multi-representation indexing**",
       )},
-      { code: `vector store (searched)            docstore (returned)
-summary of doc 1   doc_id=1  ───▶  1: full document 1
-summary of doc 2   doc_id=2  ───▶  2: full document 2`, lang: "text" },
+      { fig: multiVectorFig },
       { h: L("Search summaries, return full documents", "ค้น summary คืนเอกสารเต็ม") },
       { code: `import uuid
 from langchain_chroma import Chroma
@@ -541,7 +553,8 @@ too many personal details in the question     step-back
 several data sources                          routing
 dates, numbers, categories in the question    query structuring
 chunk found, but context is missing           parent document, multi-vector
-questions about the whole collection          RAPTOR`, lang: "text" },
+questions about the whole collection          RAPTOR
+answers even when nothing useful was found    CRAG, Self-RAG (next lesson)`, lang: "text" },
       { tip: L(
         "Don't add them all. Measure hit rate first, find the most common failure, add **one** technique, and measure again. Hybrid search and good chunks are usually the first things to try.",
         "อย่าใส่ทุกอย่าง ให้วัด hit rate ก่อน หาความผิดพลาดที่เจอบ่อยที่สุด เพิ่ม **หนึ่ง** เทคนิค แล้ววัดใหม่ ปกติ hybrid search กับ chunk ที่ดีคือสิ่งแรกที่ควรลอง",
@@ -551,6 +564,113 @@ questions about the whole collection          RAPTOR`, lang: "text" },
         L("MaxSim: best match for each question token, then add them up.", "MaxSim: คู่ที่ดีที่สุดของแต่ละ token ในคำถาม แล้วบวกกัน"),
         L("More detail, but a much bigger index. Often used as a re-ranker.", "ละเอียดกว่าแต่ index ใหญ่กว่ามาก มักใช้เป็น re-ranker"),
         L("Pick the technique that matches the failure you measured.", "เลือกเทคนิคให้ตรงกับความผิดพลาดที่วัดได้"),
+      ]},
+    ],
+  },
+  {
+    section: SMART,
+    title: L("CRAG and Self-RAG: check, then try again", "CRAG และ Self-RAG: ตรวจแล้วลองใหม่"),
+    blocks: [
+      { p: L(
+        "Everything so far runs in one direction: search, then answer, even when the search found nothing useful. The last idea in the map is a **loop**: check the work, and search again if it isn't good. This is called **active retrieval**.",
+        "ทุกอย่างที่ผ่านมาวิ่งทางเดียว: ค้นแล้วตอบ แม้จะค้นไม่เจออะไรที่ใช้ได้ ไอเดียสุดท้ายในแผนผังคือ **ลูป**: ตรวจงาน ถ้าไม่ดีก็ค้นใหม่ เรียกว่า **active retrieval**",
+      )},
+      { fig: selfCheckFig },
+      { list: [
+        L("**CRAG** (Corrective RAG) checks the **documents** before answering. Useless chunks are dropped. If none are left, try another search or another source, such as the web.", "**CRAG** (Corrective RAG) ตรวจ **เอกสาร** ก่อนตอบ chunk ที่ใช้ไม่ได้ถูกทิ้ง ถ้าไม่เหลือเลยก็ค้นใหม่หรือใช้แหล่งอื่น เช่น เว็บ"),
+        L("**Self-RAG** checks the **answer** after writing it: is every claim supported by the documents?", "**Self-RAG** ตรวจ **คำตอบ** หลังเขียนเสร็จ: ทุกข้อความมีหลักฐานในเอกสารไหม?"),
+        L("**RRR** (Rewrite-Retrieve-Read) is the rewrite step: improve the query, then search.", "**RRR** (Rewrite-Retrieve-Read) คือขั้นเขียนใหม่: ปรับคำค้นให้ดีขึ้นแล้วค่อยค้น"),
+      ]},
+      { p: L(
+        "The papers train special models for these checks. In an app, the usual simple version asks an LLM yes/no questions, which is what we build here.",
+        "ในเปเปอร์มีการ train model พิเศษสำหรับการตรวจ แต่ใน app มักใช้แบบง่าย คือถาม LLM ว่าใช่หรือไม่ ซึ่งเป็นแบบที่เราจะสร้างที่นี่",
+      )},
+      { h: L("1. The checks", "1. ตัวตรวจ") },
+      { code: `from typing import TypedDict
+from pydantic import BaseModel
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langgraph.graph import END, START, StateGraph
+
+class Grade(BaseModel):
+    """The result of one yes/no check."""
+    ok: bool
+
+def ask(template):                               # a chain that returns text
+    return ChatPromptTemplate.from_template(template) | model | StrOutputParser()
+
+def check(template):                             # a chain that returns True or False
+    grader = ChatPromptTemplate.from_template(template) | model.with_structured_output(Grade)
+    return grader | (lambda g: g.ok)
+
+relevant = check("Does this text help answer the question?\\nQuestion: {question}\\nText: {doc}")
+grounded = check("Is every claim in the answer supported by the notes?\\nNotes: {docs}\\nAnswer: {answer}")
+reword   = ask("This search found nothing useful. Write a better search query.\\nQuestion: {question}")
+respond  = ask("Answer using only these notes.\\nNotes: {docs}\\nQuestion: {question}")`, lang: "py" },
+      { h: L("2. The steps and the decisions", "2. ขั้นตอนและการตัดสินใจ") },
+      { p: L(
+        "A loop needs LangGraph (see the AI Agents track). Each node returns only what changed; the two `after_...` functions return the **name of the next node**.",
+        "ลูปต้องใช้ LangGraph (ดู track AI Agents) แต่ละ node คืนเฉพาะสิ่งที่เปลี่ยน ส่วนฟังก์ชัน `after_...` สองตัวคืน **ชื่อของ node ถัดไป**",
+      )},
+      { code: `class State(TypedDict):
+    question: str        # never changes
+    query: str           # what we search with; rewritten when needed
+    docs: list[str]
+    answer: str
+    tries: int
+
+def retrieve(s):
+    found = [d.page_content for d in retriever.invoke(s["query"])]
+    return {"docs": [d for d in found if relevant.invoke({"question": s["question"], "doc": d})]}
+
+def rewrite(s):
+    return {"query": reword.invoke({"question": s["question"]}), "tries": s["tries"] + 1}
+
+def generate(s):
+    return {"answer": respond.invoke({"docs": s["docs"], "question": s["question"]})}
+
+def give_up(s):
+    return {"answer": "I could not find this in the documents."}
+
+def again(s):                                    # every loop needs a maximum
+    return "rewrite" if s["tries"] < 2 else "give_up"
+
+def after_retrieve(s):                           # CRAG: are the documents good?
+    return "generate" if s["docs"] else again(s)
+
+def after_generate(s):                           # Self-RAG: is the answer good?
+    return END if grounded.invoke({"docs": s["docs"], "answer": s["answer"]}) else again(s)`, lang: "py" },
+      { h: L("3. Connect and run", "3. ต่อเข้าด้วยกันแล้วรัน") },
+      { code: `g = StateGraph(State)
+for node in (retrieve, rewrite, generate, give_up):
+    g.add_node(node.__name__, node)
+g.add_edge(START, "retrieve")
+g.add_conditional_edges("retrieve", after_retrieve, ["generate", "rewrite", "give_up"])
+g.add_conditional_edges("generate", after_generate, [END, "rewrite", "give_up"])
+g.add_edge("rewrite", "retrieve")
+g.add_edge("give_up", END)
+app = g.compile()
+
+q = "Can I study Python and have the company pay?"
+for step in app.stream({"question": q, "query": q, "docs": [], "answer": "", "tries": 0}):
+    print(step)`, lang: "py" },
+      { code: `{'retrieve': {'docs': []}}                       ← found the wrong chunk, so it was dropped
+{'rewrite': {'query': 'yearly budget for courses and books', 'tries': 1}}
+{'retrieve': {'docs': ['Each employee has a 10,000 baht yearly budget for courses and books.']}}
+{'generate': {'answer': 'Yes, from your 10,000 baht yearly budget for courses.'}}`, lang: "text" },
+      { p: L(
+        "This is the question from the multi-query lesson, where the top result was about working abroad. Here the check notices and the second search finds the answer. (This run used scripted model replies to test the flow; a real model's words will differ.)",
+        "นี่คือคำถามจากบท multi-query ที่ผลอันดับแรกเป็นเรื่องทำงานต่างประเทศ ที่นี่ตัวตรวจจับได้ และการค้นครั้งที่สองเจอคำตอบ (การรันนี้ใช้คำตอบจำลองของ model เพื่อทดสอบ flow model จริงจะใช้คำต่างออกไป)",
+      )},
+      { warn: L(
+        "Count the calls: 4 chunks means 4 relevance checks, plus the answer, plus one more check, and all of it again after a rewrite. Use a small, cheap model for the checks, and keep the limit of 2 tries. A checker can be wrong too, so test it like any other part.",
+        "ลองนับ call: 4 chunk คือตรวจ 4 ครั้ง บวกคำตอบ บวกตรวจอีกหนึ่งครั้ง และทำซ้ำทั้งหมดหลัง rewrite ให้ใช้ model เล็กราคาถูกในการตรวจ และจำกัดไว้ 2 ครั้ง ตัวตรวจก็ผิดได้ จึงต้องทดสอบเหมือนส่วนอื่น",
+      )},
+      { summary: [
+        L("CRAG checks documents before answering; Self-RAG checks the answer after.", "CRAG ตรวจเอกสารก่อนตอบ Self-RAG ตรวจคำตอบหลังเขียน"),
+        L("Not good? Rewrite the query and search again.", "ไม่ดี? เขียนคำค้นใหม่แล้วค้นอีกครั้ง"),
+        L("Always limit the tries, and say 'I could not find this' at the end.", "จำกัดจำนวนครั้งเสมอ และตอบว่า 'หาไม่พบ' เมื่อหมดโอกาส"),
+        L("It is better quality for more calls and more waiting.", "ได้คุณภาพดีขึ้น แลกกับ call ที่มากขึ้นและรอนานขึ้น"),
       ]},
     ],
   },

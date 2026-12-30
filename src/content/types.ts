@@ -6,7 +6,24 @@ export type CodeLang =
   | "js" | "ts" | "tsx" | "py" | "java" | "prisma" | "bash"
   | "yaml" | "dockerfile" | "sql" | "properties" | "text" | "cpp" | "proto" | "go" | "html";
 
+export type FigTone = "accent" | "ok" | "warn" | "bad" | "vio";
+/** A box with text; \n starts a new line. */
+export type FigBox = { x: number; y: number; w: number; h: number; t: L | string; c?: FigTone };
+/** A simple diagram, drawn as SVG in the site's colours. Coordinates are SVG units. */
+export type Figure = {
+  w: number;
+  h: number;
+  boxes: FigBox[];
+  /** `p` = the corners of the line; `plain` = no arrow head */
+  arrows: { p: [number, number][]; dash?: boolean; plain?: boolean }[];
+  dots?: { x: number; y: number; t: L | string; c?: FigTone }[];
+  rings?: { x: number; y: number; r: number }[];
+  labels?: { x: number; y: number; t: L | string }[];
+  caption: L;
+};
+
 export type Block =
+  | { fig: Figure }
   | { h: L }
   | { p: L }
   | { list: L[] }

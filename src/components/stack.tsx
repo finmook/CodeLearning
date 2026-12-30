@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { getStack, type Block, type Stack } from "@/content";
 import { groupKey } from "@/lib/i18n";
 import { usePrefs } from "./prefs";
+import { Diagram } from "./diagram";
 import { Code, Eyebrow, Meter, Rich, StackMark } from "./ui";
 
 export function useRememberPage() {
@@ -77,6 +78,7 @@ function BlockView({ b, stack, i }: { b: Block; stack: Stack; i: number }) {
         ))}
       </ul>
     );
+  if ("fig" in b) return <Diagram fig={b.fig} />;
   if ("code" in b) return <Code code={b.code} lang={b.lang ?? stack.lang} label={b.label} />;
   if ("summary" in b)
     return (
@@ -123,7 +125,7 @@ export function LessonView({ id, n }: { id: string; n: number }) {
   const heads = lesson.blocks.flatMap((b, i) => ("h" in b ? [{ b, i }] : []));
 
   return (
-    <div className="grid gap-8 pb-20 pt-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+    <div className="grid gap-8 pb-20 pt-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
       <aside className="card self-start p-3 lg:sticky lg:top-[84px]">
         <div className="px-2 pb-3 pt-1">
           <Eyebrow>{t("contents")}</Eyebrow>
